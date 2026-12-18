@@ -52,19 +52,18 @@ export default function MyDonationRequestsPage() {
   const [requests, setRequests] = useState<DonationRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+
   const [selectedRequest, setSelectedRequest] =
     useState<DonationRequest | null>(null);
+
   const [deleting, setDeleting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Fetch donation requests
   useEffect(() => {
-    if (isPending) return;
+    if (isPending || !user?.email) return;
 
-    if (!user?.email) {
-      setLoading(false);
-      return;
-    }
+    let isMounted = true;
 
     const fetchRequests = async () => {
       try {
@@ -82,19 +81,35 @@ export default function MyDonationRequestsPage() {
 
         const data = await response.json();
 
-        setRequests(Array.isArray(data) ? data : data ? [data] : []);
+        if (isMounted) {
+          setRequests(Array.isArray(data) ? data : data ? [data] : []);
+        }
       } catch (error) {
         console.error(error);
-        toast.error(
-          error instanceof Error ? error.message : "Something went wrong."
-        );
+
+        if (isMounted) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Something went wrong."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchRequests();
+
+    return () => {
+      isMounted = false;
+    };
   }, [user?.email, isPending]);
+
+  // Derived loading state
+  const pageLoading = isPending || (!!user?.email && loading);
 
   // Filter requests
   const filteredRequests =
@@ -104,7 +119,12 @@ export default function MyDonationRequestsPage() {
 
   // Delete request
   const handleDelete = async () => {
-    if (!selectedRequest || !API_URL) return;
+    if (!selectedRequest) return;
+
+    if (!API_URL) {
+      toast.error("API URL is not configured.");
+      return;
+    }
 
     try {
       setDeleting(true);
@@ -128,6 +148,7 @@ export default function MyDonationRequestsPage() {
       setSelectedRequest(null);
     } catch (error) {
       console.error(error);
+
       toast.error(
         error instanceof Error ? error.message : "Delete failed."
       );
@@ -173,8 +194,11 @@ export default function MyDonationRequestsPage() {
       toast.success(`Request marked as ${status}.`);
     } catch (error) {
       console.error(error);
+
       toast.error(
-        error instanceof Error ? error.message : "Status update failed."
+        error instanceof Error
+          ? error.message
+          : "Status update failed."
       );
     } finally {
       setUpdatingId(null);
@@ -182,7 +206,7 @@ export default function MyDonationRequestsPage() {
   };
 
   // Loading
-  if (isPending || loading) {
+  if (pageLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-red-600" />
@@ -278,7 +302,7 @@ export default function MyDonationRequestsPage() {
         </div>
 
         <Link
-          href="/dashboard/create-donation-request"
+          href="/dashboard/donor/create-donation-request"
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
         >
           <Droplet size={18} />
@@ -318,7 +342,7 @@ export default function MyDonationRequestsPage() {
 
           {requests.length === 0 && (
             <Link
-              href="/dashboard/create-donation-request"
+              href="/dashboard/donor/create-donation-request"
               className="mt-5 inline-block rounded-lg bg-red-600 px-5 py-3 text-white transition hover:bg-red-700"
             >
               Create Your First Request
@@ -344,7 +368,10 @@ export default function MyDonationRequestsPage() {
 
               <tbody className="divide-y divide-gray-100">
                 {filteredRequests.map((request) => (
-                  <tr key={request._id} className="transition hover:bg-gray-50">
+                  <tr
+                    key={request._id}
+                    className="transition hover:bg-gray-50"
+                  >
                     <td className="break-words px-3 py-4 font-semibold text-gray-800">
                       {request.recipientName}
                     </td>
@@ -404,7 +431,9 @@ export default function MyDonationRequestsPage() {
                           </p>
                         </>
                       ) : (
-                        <span className="text-gray-400">Not available</span>
+                        <span className="text-gray-400">
+                          Not available
+                        </span>
                       )}
                     </td>
 
@@ -435,6 +464,7 @@ export default function MyDonationRequestsPage() {
                       <h3 className="break-words font-bold text-gray-900">
                         {request.recipientName}
                       </h3>
+
                       <p className="text-xs text-gray-500">
                         Recipient
                       </p>
@@ -501,6 +531,7 @@ export default function MyDonationRequestsPage() {
                         <p className="text-sm font-medium text-gray-800">
                           {request.donorName}
                         </p>
+
                         <p className="break-all text-xs text-gray-600">
                           {request.donorEmail}
                         </p>
@@ -518,6 +549,7 @@ export default function MyDonationRequestsPage() {
                   <p className="mb-2 text-xs font-semibold text-gray-500">
                     Manage Request
                   </p>
+
                   <ActionButtons request={request} />
                 </div>
               </div>
