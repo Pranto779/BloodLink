@@ -26,6 +26,7 @@ function SocialIcon({ children }: { children: React.ReactNode }) {
   return (
     <a
       href="#"
+      aria-label="Social media"
       className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:border-red-500 hover:bg-red-600 hover:text-white"
     >
       {children}
@@ -40,7 +41,6 @@ export default function Footer() {
 
       <div className="relative mx-auto max-w-7xl px-6 pt-16">
         <div className="grid gap-12 pb-14 sm:grid-cols-2 lg:grid-cols-4">
-
           {/* Brand */}
           <div className="space-y-5">
             <Link href="/" className="inline-flex items-center gap-3">
@@ -82,6 +82,7 @@ export default function Footer() {
           {/* Quick Links */}
           <div>
             <h3 className="mb-6 text-lg font-bold">Quick Links</h3>
+
             <ul className="space-y-4">
               {quickLinks.map((link) => (
                 <li key={link.name}>
@@ -99,6 +100,7 @@ export default function Footer() {
           {/* Support */}
           <div>
             <h3 className="mb-6 text-lg font-bold">Support</h3>
+
             <ul className="space-y-4">
               {supportLinks.map((link) => (
                 <li key={link.name}>
@@ -120,14 +122,20 @@ export default function Footer() {
             <div className="space-y-5 text-sm">
               <div>
                 <p className="font-semibold">Email</p>
-                <a href="mailto:support@bloodlink.com" className="text-muted-foreground hover:text-red-600">
+                <a
+                  href="mailto:support@bloodlink.com"
+                  className="text-muted-foreground transition hover:text-red-600"
+                >
                   support@bloodlink.com
                 </a>
               </div>
 
               <div>
                 <p className="font-semibold">Phone</p>
-                <a href="tel:+8801000000000" className="text-muted-foreground hover:text-red-600">
+                <a
+                  href="tel:+8801000000000"
+                  className="text-muted-foreground transition hover:text-red-600"
+                >
                   +880 1000-000000
                 </a>
               </div>
@@ -140,13 +148,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* CTA */}
-   
-
         {/* Bottom */}
         <div className="flex flex-col items-center justify-between gap-3 border-t py-7 text-center sm:flex-row">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} BloodLink. All rights reserved.
+            © 2026 BloodLink. All rights reserved.
           </p>
 
           <p className="flex items-center gap-1 text-sm text-muted-foreground">
