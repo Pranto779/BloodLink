@@ -1,8 +1,17 @@
-
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+  type ChangeEvent,
+} from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
+
 import {
   User,
   Mail,
@@ -18,6 +27,8 @@ import {
   Camera,
   CheckCircle2,
 } from "lucide-react";
+
+// ================= INTERFACES =================
 
 interface RegisterFormData {
   name: string;
@@ -43,11 +54,20 @@ interface GeoTable {
   data: GeoItem[];
 }
 
+// ================= CONSTANTS =================
+
 const GEO_BASE_URL =
   "https://raw.githubusercontent.com/nuhil/bangladesh-geocode/master";
 
 const bloodGroups = [
-  "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-",
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "AB+",
+  "AB-",
+  "O+",
+  "O-",
 ];
 
 const initialForm: RegisterFormData = {
@@ -61,7 +81,6 @@ const initialForm: RegisterFormData = {
   confirmPassword: "",
 };
 
-// Blood drops animation positions
 const bloodDrops = [
   { left: "3%", delay: "0s", duration: "9s", size: 42 },
   { left: "12%", delay: "3s", duration: "12s", size: 28 },
@@ -74,6 +93,8 @@ const bloodDrops = [
   { left: "86%", delay: "2.5s", duration: "11s", size: 44 },
   { left: "95%", delay: "7s", duration: "13s", size: 32 },
 ];
+
+// ================= GEO DATA =================
 
 function getGeoData(json: unknown, tableName: string): GeoItem[] {
   if (!Array.isArray(json)) return [];
@@ -93,8 +114,13 @@ function getGeoData(json: unknown, tableName: string): GeoItem[] {
   return table?.data ?? [];
 }
 
+// ================= REGISTER PAGE =================
+
 export default function RegisterPage() {
-  const [formData, setFormData] = useState(initialForm);
+  const router = useRouter();
+
+  const [formData, setFormData] =
+    useState<RegisterFormData>(initialForm);
 
   const [districts, setDistricts] = useState<GeoItem[]>([]);
   const [upazilas, setUpazilas] = useState<GeoItem[]>([]);
@@ -108,7 +134,10 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Load Bangladesh districts and upazilas
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // ================= LOAD LOCATIONS =================
+
   useEffect(() => {
     let isMounted = true;
 
@@ -140,17 +169,25 @@ export default function RegisterPage() {
 
         if (isMounted) {
           setDistricts(
-            districtList.sort((a, b) => a.name.localeCompare(b.name))
+            districtList.sort((a, b) =>
+              a.name.localeCompare(b.name)
+            )
           );
+
           setUpazilas(upazilaList);
         }
       } catch (err) {
         console.error("Location loading error:", err);
 
         if (isMounted) {
-          setLocationError(
-            "Location data could not be loaded. Please refresh the page."
-          );
+          const message =
+            "Location data could not be loaded. Please refresh the page.";
+
+          setLocationError(message);
+
+          toast.error("Location Loading Failed", {
+            description: message,
+          });
         }
       } finally {
         if (isMounted) {
@@ -166,7 +203,8 @@ export default function RegisterPage() {
     };
   }, []);
 
-  // Filter upazilas by district
+  // ================= FILTER UPAZILAS =================
+
   const filteredUpazilas = useMemo(() => {
     if (!formData.district) return [];
 
@@ -175,8 +213,10 @@ export default function RegisterPage() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [formData.district, upazilas]);
 
+  // ================= HANDLE CHANGE =================
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
 
@@ -190,7 +230,9 @@ export default function RegisterPage() {
     setSuccess("");
   };
 
-  const validateForm = () => {
+  // ================= VALIDATION =================
+
+  const validateForm = (): string | null => {
     if (!formData.name.trim()) {
       return "Please enter your full name.";
     }
@@ -242,8 +284,12 @@ export default function RegisterPage() {
     return null;
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  // ================= REGISTRATION =================
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isSubmitting) return;
 
     setError("");
     setSuccess("");
@@ -252,28 +298,112 @@ export default function RegisterPage() {
 
     if (validationError) {
       setError(validationError);
+
+      toast.error("Validation Failed", {
+        description: validationError,
+      });
+
       return;
     }
 
-    // Role and status should be assigned by the backend.
-    const registrationData = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      image: formData.avatar.trim(),
-      bloodGroup: formData.bloodGroup,
-      district:
-        districts.find((item) => item.id === formData.district)?.name ?? "",
-      districtId: formData.district,
-      upazila:
-        filteredUpazilas.find((item) => item.id === formData.upazila)?.name ??
-        "",
-      upazilaId: formData.upazila,
-    };
+    const districtName =
+      districts.find((item) => item.id === formData.district)?.name ?? "";
 
-    console.log("Registration Data:", registrationData);
+    const upazilaName =
+      filteredUpazilas.find((item) => item.id === formData.upazila)?.name ??
+      "";
 
-    setSuccess("Validation successful! API integration is pending.");
+    setIsSubmitting(true);
+
+    const toastId = toast.loading(
+      "Creating your BloodLink account..."
+    );
+
+    try {
+      const { data, error: signUpError } =
+        await authClient.signUp.email({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          password: formData.password,
+          image: formData.avatar.trim() || undefined,
+
+          // Additional user fields
+          bloodGroup: formData.bloodGroup,
+          district: districtName,
+          districtId: formData.district,
+          upazila: upazilaName,
+          upazilaId: formData.upazila,
+
+          callbackURL: "/dashboard",
+        });
+
+      if (signUpError) {
+        const message =
+          signUpError.message ||
+          "Registration failed. Please try again.";
+
+        setError(message);
+        toast.dismiss(toastId);
+
+        toast.error("Registration Failed", {
+          description: message,
+        });
+
+        return;
+      }
+
+      if (!data) {
+        const message = "Account creation failed. Please try again.";
+
+        setError(message);
+        toast.dismiss(toastId);
+
+        toast.error("Registration Failed", {
+          description: message,
+        });
+
+        return;
+      }
+
+      setSuccess(
+        "Your BloodLink account has been created successfully!"
+      );
+
+      toast.dismiss(toastId);
+
+      toast.success("Welcome to BloodLink! ❤️", {
+        description: "Your account has been created successfully.",
+        duration: 4000,
+      });
+
+      setFormData(initialForm);
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+
+      setTimeout(() => {
+        router.push("/dashboard");
+        router.refresh();
+      }, 1500);
+    } catch (err) {
+      console.error("Better Auth registration error:", err);
+
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.";
+
+      setError(message);
+      toast.dismiss(toastId);
+
+      toast.error("Something Went Wrong", {
+        description: message,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  // ================= STYLES =================
 
   const inputClass =
     "w-full rounded-xl border border-[#333333] bg-[#222222] py-3.5 pl-11 pr-4 text-sm text-gray-200 outline-none transition placeholder:text-gray-600 hover:border-[#555555] focus:border-red-600 focus:ring-4 focus:ring-red-600/10";
@@ -283,10 +413,12 @@ export default function RegisterPage() {
 
   const labelClass = "mb-2 block text-sm font-semibold text-gray-300";
 
+  // ================= UI =================
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#090909] px-4 py-10 sm:px-6 lg:py-16">
+      {/* BLOOD DROP ANIMATION */}
 
-      {/* BLOOD DROP ANIMATION OVERLAY */}
       <div
         className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
         aria-hidden="true"
@@ -311,9 +443,11 @@ export default function RegisterPage() {
         ))}
       </div>
 
-      {/* Background Glow */}
+      {/* BACKGROUND */}
+
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-red-600/10 blur-[120px]" />
+
         <div className="absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-red-700/10 blur-[120px]" />
 
         <div
@@ -327,33 +461,30 @@ export default function RegisterPage() {
       </div>
 
       <div className="relative z-10 mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-[#292929] bg-[#151515] shadow-2xl shadow-black/60 lg:grid-cols-5">
-
         {/* LEFT BRANDING PANEL */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#101010] p-10 text-gray-200 lg:col-span-2 lg:flex">
 
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#101010] p-10 text-gray-200 lg:col-span-2 lg:flex">
           <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border-[50px] border-red-600/10" />
+
           <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-[45px] border-red-600/10" />
 
           <div className="relative z-10">
-
-            {/* Brand */}
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-900/40">
                 <Droplet size={29} fill="currentColor" />
               </div>
 
               <span className="text-2xl font-black tracking-tight">
-                Blood<span className="text-red-500">Bridge</span>
+                Blood<span className="text-red-500">Link</span>
               </span>
             </Link>
 
-            {/* Hero */}
             <div className="mt-24">
               <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-4 py-2">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
 
                 <span className="text-xs font-bold uppercase tracking-widest text-red-400">
-                  Be someone's hero
+                  Be someone&apos;s hero
                 </span>
               </div>
 
@@ -364,12 +495,11 @@ export default function RegisterPage() {
               </h2>
 
               <p className="mt-6 text-sm leading-7 text-gray-400">
-                Every drop counts. Join our growing community of blood donors
-                and help connect those in need with lifesaving donors.
+                Every drop counts. Join our growing community of blood
+                donors and help connect those in need with lifesaving donors.
               </p>
             </div>
 
-            {/* Features */}
             <div className="mt-12 space-y-6">
               {[
                 "Connect with people who need blood",
@@ -389,7 +519,6 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Footer */}
           <div className="relative z-10 border-t border-[#292929] pt-6">
             <div className="flex items-center gap-2 text-sm text-gray-400">
               <ShieldCheck size={18} className="text-red-500" />
@@ -397,27 +526,33 @@ export default function RegisterPage() {
             </div>
 
             <p className="mt-4 text-xs text-gray-600">
-              © 2026 BloodBridge. All rights reserved.
+              © 2026 BloodLink. All rights reserved.
             </p>
           </div>
         </aside>
 
         {/* REGISTRATION FORM */}
-        <section className="p-6 sm:p-10 lg:col-span-3 lg:p-12">
 
-          {/* Mobile Logo */}
+        <section className="p-6 sm:p-10 lg:col-span-3 lg:p-12">
+          {/* MOBILE LOGO */}
+
           <Link
             href="/"
             className="mb-8 inline-flex items-center gap-2 lg:hidden"
           >
-            <Droplet size={25} fill="currentColor" className="text-red-600" />
+            <Droplet
+              size={25}
+              fill="currentColor"
+              className="text-red-600"
+            />
 
             <span className="text-xl font-black text-gray-200">
-              Blood<span className="text-red-500">Bridge</span>
+              Blood<span className="text-red-500">Link</span>
             </span>
           </Link>
 
-          {/* Heading */}
+          {/* HEADING */}
+
           <div className="mb-9">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-red-600/20 bg-red-600/10 text-red-500">
               <UserPlus size={25} />
@@ -437,8 +572,8 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-7">
+            {/* PERSONAL INFORMATION */}
 
-            {/* Personal Information */}
             <div>
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-6 w-1 rounded-full bg-red-600" />
@@ -449,15 +584,18 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-4">
+                {/* NAME */}
 
-                {/* Name */}
                 <div>
                   <label className={labelClass}>
                     Full Name <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <User
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <input
                       name="name"
@@ -470,14 +608,18 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {/* Email */}
+                {/* EMAIL */}
+
                 <div>
                   <label className={labelClass}>
                     Email Address <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <Mail
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <input
                       type="email"
@@ -491,14 +633,16 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {/* Avatar */}
+                {/* AVATAR */}
+
                 <div>
-                  <label className={labelClass}>
-                    Avatar Image URL
-                  </label>
+                  <label className={labelClass}>Avatar Image URL</label>
 
                   <div className="relative">
-                    <Camera size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <Camera
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <input
                       type="url"
@@ -513,7 +657,8 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Blood & Location */}
+            {/* BLOOD & LOCATION */}
+
             <div>
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-6 w-1 rounded-full bg-red-600" />
@@ -524,15 +669,18 @@ export default function RegisterPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
+                {/* BLOOD GROUP */}
 
-                {/* Blood Group */}
                 <div>
                   <label className={labelClass}>
                     Blood Group <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <Droplet size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500" />
+                    <Droplet
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500"
+                    />
 
                     <select
                       name="bloodGroup"
@@ -551,14 +699,18 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {/* District */}
+                {/* DISTRICT */}
+
                 <div>
                   <label className={labelClass}>
                     District <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <MapPin
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <select
                       name="district"
@@ -576,21 +728,27 @@ export default function RegisterPage() {
                       {districts.map((district) => (
                         <option key={district.id} value={district.id}>
                           {district.name}
-                          {district.bn_name ? ` (${district.bn_name})` : ""}
+                          {district.bn_name
+                            ? ` (${district.bn_name})`
+                            : ""}
                         </option>
                       ))}
                     </select>
                   </div>
                 </div>
 
-                {/* Upazila */}
+                {/* UPAZILA */}
+
                 <div className="sm:col-span-2">
                   <label className={labelClass}>
                     Upazila <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <MapPin
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <select
                       name="upazila"
@@ -610,7 +768,9 @@ export default function RegisterPage() {
                       {filteredUpazilas.map((upazila) => (
                         <option key={upazila.id} value={upazila.id}>
                           {upazila.name}
-                          {upazila.bn_name ? ` (${upazila.bn_name})` : ""}
+                          {upazila.bn_name
+                            ? ` (${upazila.bn_name})`
+                            : ""}
                         </option>
                       ))}
                     </select>
@@ -632,12 +792,14 @@ export default function RegisterPage() {
 
               {!loadingLocations && !locationError && (
                 <p className="mt-3 text-xs text-gray-600">
-                  {districts.length} districts and {upazilas.length} upazilas loaded.
+                  {districts.length} districts and {upazilas.length} upazilas
+                  loaded.
                 </p>
               )}
             </div>
 
-            {/* Security */}
+            {/* SECURITY INFORMATION */}
+
             <div>
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-6 w-1 rounded-full bg-red-600" />
@@ -648,15 +810,18 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-4">
+                {/* PASSWORD */}
 
-                {/* Password */}
                 <div>
                   <label className={labelClass}>
                     Password <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <Lock
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <input
                       type={showPassword ? "text" : "password"}
@@ -674,23 +839,32 @@ export default function RegisterPage() {
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-red-500"
                       aria-label="Toggle password visibility"
                     >
-                      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                      {showPassword ? (
+                        <EyeOff size={19} />
+                      ) : (
+                        <Eye size={19} />
+                      )}
                     </button>
                   </div>
 
                   <p className="mt-2 text-xs leading-5 text-gray-600">
-                    Minimum 8 characters, uppercase, lowercase, number and special character.
+                    Minimum 8 characters, uppercase, lowercase, number and
+                    special character.
                   </p>
                 </div>
 
-                {/* Confirm Password */}
+                {/* CONFIRM PASSWORD */}
+
                 <div>
                   <label className={labelClass}>
                     Confirm Password <span className="text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <Lock
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
 
                     <input
                       type={showConfirmPassword ? "text" : "password"}
@@ -710,35 +884,47 @@ export default function RegisterPage() {
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-red-500"
                       aria-label="Toggle confirm password visibility"
                     >
-                      {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                      {showConfirmPassword ? (
+                        <EyeOff size={19} />
+                      ) : (
+                        <Eye size={19} />
+                      )}
                     </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Error */}
+            {/* INLINE ERROR */}
+
             {error && (
               <div className="rounded-xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm font-semibold text-red-400">
                 {error}
               </div>
             )}
 
-            {/* Success */}
+            {/* INLINE SUCCESS */}
+
             {success && (
               <div className="rounded-xl border border-green-900 bg-green-950/30 px-4 py-3 text-sm font-semibold text-green-400">
                 {success}
               </div>
             )}
 
-            {/* Submit */}
+            {/* SUBMIT BUTTON */}
+
             <button
               type="submit"
-              disabled={loadingLocations || !!locationError}
+              disabled={
+                loadingLocations || !!locationError || isSubmitting
+              }
               className="group flex w-full items-center justify-center gap-3 rounded-xl bg-red-600 py-4 text-sm font-extrabold text-gray-100 shadow-lg shadow-red-950/40 transition hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-xl hover:shadow-red-950/50 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Heart size={18} fill="currentColor" />
-              Create My Account
+
+              {isSubmitting
+                ? "Creating Account..."
+                : "Create My Account"}
 
               <ArrowRight
                 size={18}
@@ -746,7 +932,8 @@ export default function RegisterPage() {
               />
             </button>
 
-            {/* Login Link */}
+            {/* LOGIN LINK */}
+
             <p className="text-center text-sm text-gray-500">
               Already have an account?{" "}
               <Link
@@ -765,8 +952,9 @@ export default function RegisterPage() {
         </section>
       </div>
 
-      {/* Animation Styles */}
-      <style jsx>{`
+      {/* ANIMATION STYLES */}
+
+      <style>{`
         .blood-drop {
           opacity: 0;
           animation-name: bloodFall;

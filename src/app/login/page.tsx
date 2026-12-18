@@ -1,8 +1,9 @@
-
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import {
   Mail,
   Lock,
@@ -14,20 +15,29 @@ import {
   ShieldCheck,
   UserRound,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
 
+import { signIn } from "@/lib/auth-client";
+import { toast } from "sonner";
+
 export default function LoginPage() {
+  const router = useRouter();
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Input Change
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -37,33 +47,109 @@ export default function LoginPage() {
     setSuccess("");
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  // Login Submit
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isLoading) return;
 
     setError("");
     setSuccess("");
 
+    // Email Validation
     if (!formData.email.trim()) {
-      setError("Please enter your email address.");
+      const message = "Please enter your email address.";
+
+      setError(message);
+
+      toast.error("Email Required", {
+        description: message,
+      });
+
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError("Please enter a valid email address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      const message = "Please enter a valid email address.";
+
+      setError(message);
+
+      toast.error("Invalid Email", {
+        description: message,
+      });
+
       return;
     }
 
+    // Password Validation
     if (!formData.password) {
-      setError("Please enter your password.");
+      const message = "Please enter your password.";
+
+      setError(message);
+
+      toast.error("Password Required", {
+        description: message,
+      });
+
       return;
     }
 
-    console.log("Login Data:", {
-      email: formData.email,
-      rememberMe,
-    });
+    const loadingToast = toast.loading("Signing in to your account...");
 
-    setSuccess("Validation successful! Authentication integration is pending.");
+    try {
+      setIsLoading(true);
+
+      const { data, error: authError } = await signIn.email({
+        email: formData.email.trim(),
+        password: formData.password,
+        rememberMe,
+        callbackURL: "/dashboard",
+      });
+
+      if (authError) {
+        const message =
+          authError.message ||
+          "Invalid email or password. Please try again.";
+
+        setError(message);
+
+        toast.dismiss(loadingToast);
+
+        toast.error("Login Failed", {
+          description: message,
+        });
+
+        return;
+      }
+
+      console.log("Login Successful:", data);
+
+      setSuccess("Login successful! Redirecting to dashboard...");
+
+      toast.dismiss(loadingToast);
+
+      toast.success("Login Successful!", {
+        description:
+          "Welcome back to BloodLink. Redirecting to dashboard...",
+      });
+
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      console.error("Login Error:", err);
+
+      const message = "Something went wrong. Please try again.";
+
+      setError(message);
+
+      toast.dismiss(loadingToast);
+
+      toast.error("Something Went Wrong", {
+        description: message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const inputClass =
@@ -71,10 +157,10 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#090909] px-4 py-12 sm:px-6">
-
       {/* Background Effects */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-40 top-10 h-96 w-96 rounded-full bg-red-700/10 blur-[130px]" />
+
         <div className="absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-red-600/10 blur-[130px]" />
 
         <div
@@ -88,23 +174,25 @@ export default function LoginPage() {
       </div>
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl border border-[#292929] bg-[#151515] shadow-2xl shadow-black/60 lg:grid-cols-2">
-
         {/* Left Side */}
         <section className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-[#101010] p-10 lg:flex">
-
           <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border-[50px] border-red-600/10" />
+
           <div className="absolute -bottom-28 -left-28 h-80 w-80 rounded-full border-[50px] border-red-600/10" />
 
           <div className="relative z-10">
-
-            {/* Logo */}
+            {/* Desktop Logo */}
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-900/40">
-                <Droplet size={28} fill="currentColor" className="text-white" />
+                <Droplet
+                  size={28}
+                  fill="currentColor"
+                  className="text-white"
+                />
               </div>
 
               <span className="text-2xl font-black tracking-tight text-gray-100">
-                Blood<span className="text-red-500">Bridge</span>
+                Blood<span className="text-red-500">Link</span>
               </span>
             </Link>
 
@@ -125,7 +213,7 @@ export default function LoginPage() {
               </h1>
 
               <p className="mt-6 max-w-sm text-sm leading-7 text-gray-500">
-                Welcome back to BloodBridge. Sign in to connect with donors,
+                Welcome back to BloodLink. Sign in to connect with donors,
                 manage your donation requests, and make a difference.
               </p>
             </div>
@@ -154,28 +242,33 @@ export default function LoginPage() {
           <div className="relative z-10 border-t border-[#292929] pt-6">
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <ShieldCheck size={18} className="text-red-500" />
-              Your contribution can save someone's life.
+              Your contribution can save someone&apos;s life.
             </div>
 
             <p className="mt-4 text-xs text-gray-700">
-              © 2026 BloodBridge. All rights reserved.
+              © 2026 BloodLink. All rights reserved.
             </p>
           </div>
         </section>
 
         {/* Right Login Section */}
         <section className="flex items-center justify-center p-6 sm:p-12 lg:p-16">
-
           <div className="w-full max-w-md">
-
             {/* Mobile Logo */}
-            <Link href="/" className="mb-10 inline-flex items-center gap-3 lg:hidden">
+            <Link
+              href="/"
+              className="mb-10 inline-flex items-center gap-3 lg:hidden"
+            >
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-600">
-                <Droplet size={23} fill="currentColor" className="text-white" />
+                <Droplet
+                  size={23}
+                  fill="currentColor"
+                  className="text-white"
+                />
               </div>
 
               <span className="text-xl font-black text-gray-100">
-                Blood<span className="text-red-500">Bridge</span>
+                Blood<span className="text-red-500">Link</span>
               </span>
             </Link>
 
@@ -200,7 +293,6 @@ export default function LoginPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
-
               {/* Email */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-300">
@@ -220,6 +312,7 @@ export default function LoginPage() {
                     onChange={handleChange}
                     placeholder="example@email.com"
                     autoComplete="email"
+                    disabled={isLoading}
                     className={inputClass}
                   />
                 </div>
@@ -253,6 +346,7 @@ export default function LoginPage() {
                     onChange={handleChange}
                     placeholder="Enter your password"
                     autoComplete="current-password"
+                    disabled={isLoading}
                     className={inputClass}
                   />
 
@@ -262,7 +356,11 @@ export default function LoginPage() {
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-red-500"
                     aria-label="Toggle password visibility"
                   >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    {showPassword ? (
+                      <EyeOff size={19} />
+                    ) : (
+                      <Eye size={19} />
+                    )}
                   </button>
                 </div>
               </div>
@@ -283,7 +381,10 @@ export default function LoginPage() {
                 </label>
 
                 <span className="text-xs text-gray-600">
-                  <ShieldCheck size={14} className="mr-1 inline text-red-500" />
+                  <ShieldCheck
+                    size={14}
+                    className="mr-1 inline text-red-500"
+                  />
                   Secure Login
                 </span>
               </div>
@@ -305,20 +406,30 @@ export default function LoginPage() {
               {/* Submit */}
               <button
                 type="submit"
-                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-red-600 py-4 text-sm font-extrabold text-white shadow-lg shadow-red-950/40 transition hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-red-900/40 active:translate-y-0"
+                disabled={isLoading}
+                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-red-600 py-4 text-sm font-extrabold text-white shadow-lg shadow-red-950/40 transition hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-red-900/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
               >
-                Login to Account
+                {isLoading ? (
+                  <>
+                    <Loader2 size={19} className="animate-spin" />
+                    Logging in...
+                  </>
+                ) : (
+                  <>
+                    Login to Account
 
-                <ArrowRight
-                  size={19}
-                  className="transition-transform group-hover:translate-x-1"
-                />
+                    <ArrowRight
+                      size={19}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </>
+                )}
               </button>
 
               {/* Register */}
               <div className="border-t border-[#303030] pt-7 text-center">
                 <p className="text-sm text-gray-500">
-                  Don't have an account?
+                  Don&apos;t have an account?
                 </p>
 
                 <Link
@@ -334,8 +445,9 @@ export default function LoginPage() {
             <p className="mt-10 text-center text-xs leading-6 text-gray-600">
               Together, we can make a difference.
               <br />
+
               <span className="font-semibold text-red-500">
-                BloodBridge Community
+                BloodLink Community
               </span>
             </p>
           </div>
