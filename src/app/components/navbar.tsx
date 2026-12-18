@@ -16,7 +16,6 @@ import {
   ChevronDown,
   ShieldCheck,
   Loader2,
-  Settings,
 } from "lucide-react";
 
 import { useSession, signOut } from "@/lib/auth-client";
@@ -73,8 +72,7 @@ export default function Navbar() {
     "donor";
 
   const currentRole =
-    roleConfig[userRole as keyof typeof roleConfig] ||
-    roleConfig.donor;
+    roleConfig[userRole as keyof typeof roleConfig] || roleConfig.donor;
 
   const roleName = currentRole.name;
   const dashboardLink = currentRole.dashboard;
@@ -109,12 +107,6 @@ export default function Navbar() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
-  // Close Menus on Route Change
-  useEffect(() => {
-    setMobileOpen(false);
-    setDropdownOpen(false);
-  }, [pathname]);
 
   // Logout
   const handleLogout = async () => {
@@ -183,7 +175,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/95">
       <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
         {/* Logo */}
@@ -202,7 +194,7 @@ export default function Navbar() {
           </div>
 
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-gray-900">
+            <h1 className="text-xl font-extrabold tracking-tight text-gray-900 dark:text-white">
               Blood<span className="text-red-600">Link</span>
             </h1>
 
@@ -221,7 +213,7 @@ export default function Navbar() {
               className={`relative py-2 text-sm font-semibold transition-colors ${
                 isActive(link.href)
                   ? "text-red-600"
-                  : "text-gray-600 hover:text-red-600"
+                  : "text-gray-600 hover:text-red-600 dark:text-gray-300"
               }`}
             >
               {link.name}
@@ -236,6 +228,7 @@ export default function Navbar() {
         {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
+
           {isPending ? (
             <div className="flex h-11 w-11 items-center justify-center">
               <Loader2 className="animate-spin text-red-600" size={22} />
@@ -246,8 +239,8 @@ export default function Navbar() {
               {/* Profile Button */}
               <button
                 type="button"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-3 rounded-full border border-gray-100 bg-white py-1.5 pl-1.5 pr-3 transition hover:border-red-200 hover:bg-red-50/50"
+                onClick={() => setDropdownOpen((prev) => !prev)}
+                className="flex items-center gap-3 rounded-full border border-gray-100 bg-white py-1.5 pl-1.5 pr-3 transition hover:border-red-200 hover:bg-red-50/50 dark:border-gray-800 dark:bg-gray-900"
                 aria-expanded={dropdownOpen}
                 aria-label="Open profile menu"
               >
@@ -255,7 +248,7 @@ export default function Navbar() {
 
                 <div className="text-left">
                   <div className="flex items-center gap-1.5">
-                    <span className="max-w-[110px] truncate text-sm font-bold text-gray-800">
+                    <span className="max-w-[110px] truncate text-sm font-bold text-gray-800 dark:text-white">
                       {userName}
                     </span>
                     {roleBadge}
@@ -276,15 +269,15 @@ export default function Navbar() {
 
               {/* Desktop Dropdown */}
               {dropdownOpen && (
-                <div className="absolute right-0 top-full mt-3 w-72 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-gray-200/60">
+                <div className="absolute right-0 top-full mt-3 w-72 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-gray-200/60 dark:border-gray-800 dark:bg-gray-900 dark:shadow-black/30">
 
                   {/* User Information */}
-                  <div className="border-b border-gray-100 bg-gray-50/80 p-4">
+                  <div className="border-b border-gray-100 bg-gray-50/80 p-4 dark:border-gray-800 dark:bg-gray-800/50">
                     <div className="flex items-center gap-3">
                       {avatar()}
 
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate text-sm font-bold text-gray-900">
+                        <h3 className="truncate text-sm font-bold text-gray-900 dark:text-white">
                           {userName}
                         </h3>
 
@@ -309,7 +302,7 @@ export default function Navbar() {
                     <Link
                       href={dashboardLink}
                       onClick={closeDropdown}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
                       <LayoutDashboard size={18} />
                       Dashboard
@@ -320,32 +313,21 @@ export default function Navbar() {
                     <Link
                       href={`${dashboardLink}/profile`}
                       onClick={closeDropdown}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
                       <UserRound size={18} />
                       Profile
                       <ChevronRight size={16} className="ml-auto" />
                     </Link>
-
-                    {/* Settings */}
-                    <Link
-                      href={`${dashboardLink}/settings`}
-                      onClick={closeDropdown}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Settings size={18} />
-                      Settings
-                      <ChevronRight size={16} className="ml-auto" />
-                    </Link>
                   </div>
 
                   {/* Logout */}
-                  <div className="border-t border-gray-100 p-2">
+                  <div className="border-t border-gray-100 p-2 dark:border-gray-800">
                     <button
                       type="button"
                       onClick={handleLogout}
                       disabled={isLoggingOut}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/30"
                     >
                       {isLoggingOut ? (
                         <Loader2 size={18} className="animate-spin" />
@@ -364,7 +346,7 @@ export default function Navbar() {
               {/* Login */}
               <Link
                 href="/login"
-                className="rounded-full px-5 py-2.5 text-sm font-bold text-gray-700 transition hover:bg-gray-100"
+                className="rounded-full px-5 py-2.5 text-sm font-bold text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
               >
                 Login
               </Link>
@@ -384,10 +366,11 @@ export default function Navbar() {
         {/* Mobile Controls */}
         <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
+
           <button
             type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-800 transition hover:bg-red-50 hover:text-red-600"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-800 transition hover:bg-red-50 hover:text-red-600 dark:bg-gray-800 dark:text-white"
             aria-label="Toggle navigation"
             aria-expanded={mobileOpen}
           >
@@ -398,7 +381,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="border-t border-gray-100 bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden">
+        <div className="border-t border-gray-100 bg-white px-4 pb-5 pt-3 shadow-lg dark:border-gray-800 dark:bg-gray-950 lg:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
 
             {/* Mobile Navigation */}
@@ -409,8 +392,8 @@ export default function Navbar() {
                 onClick={closeMenu}
                 className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition ${
                   isActive(link.href)
-                    ? "bg-red-50 text-red-600"
-                    : "text-gray-700 hover:bg-gray-50"
+                    ? "bg-red-50 text-red-600 dark:bg-red-950/30"
+                    : "text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800"
                 }`}
               >
                 {link.name}
@@ -419,7 +402,7 @@ export default function Navbar() {
             ))}
 
             {/* Mobile Authentication */}
-            <div className="mt-3 border-t border-gray-100 pt-4">
+            <div className="mt-3 border-t border-gray-100 pt-4 dark:border-gray-800">
               {isPending ? (
                 <div className="flex justify-center py-4">
                   <Loader2 className="animate-spin text-red-600" size={22} />
@@ -428,12 +411,12 @@ export default function Navbar() {
                 <div className="space-y-3">
 
                   {/* User Information */}
-                  <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
+                  <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
                     {avatar("small")}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="truncate text-sm font-bold text-gray-900">
+                        <h3 className="truncate text-sm font-bold text-gray-900 dark:text-white">
                           {userName}
                         </h3>
                         {roleBadge}
@@ -449,7 +432,7 @@ export default function Navbar() {
                   <Link
                     href={dashboardLink}
                     onClick={closeMenu}
-                    className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
+                    className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
                   >
                     <LayoutDashboard size={18} />
                     Dashboard
@@ -460,21 +443,10 @@ export default function Navbar() {
                   <Link
                     href={`${dashboardLink}/profile`}
                     onClick={closeMenu}
-                    className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
+                    className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
                   >
                     <UserRound size={18} />
                     Profile
-                    <ChevronRight size={17} className="ml-auto" />
-                  </Link>
-
-                  {/* Settings */}
-                  <Link
-                    href={`${dashboardLink}/settings`}
-                    onClick={closeMenu}
-                    className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Settings size={18} />
-                    Settings
                     <ChevronRight size={17} className="ml-auto" />
                   </Link>
 
@@ -483,7 +455,7 @@ export default function Navbar() {
                     type="button"
                     onClick={handleLogout}
                     disabled={isLoggingOut}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600 transition hover:bg-red-600 hover:text-white disabled:opacity-50 dark:bg-red-950/30"
                   >
                     {isLoggingOut ? (
                       <Loader2 size={18} className="animate-spin" />
@@ -501,7 +473,7 @@ export default function Navbar() {
                   <Link
                     href="/login"
                     onClick={closeMenu}
-                    className="rounded-full border border-gray-200 py-3 text-center text-sm font-bold text-gray-800 transition hover:bg-gray-50"
+                    className="rounded-full border border-gray-200 py-3 text-center text-sm font-bold text-gray-800 transition hover:bg-gray-50 dark:border-gray-700 dark:text-white dark:hover:bg-gray-800"
                   >
                     Login
                   </Link>
