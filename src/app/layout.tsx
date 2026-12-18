@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "./components/navbar";
 import { ThemeProvider } from "./components/theme-provider";
 import { Toaster } from "sonner";
+import Footer from "./components/footer";
 
 
 const geistSans = Geist({
@@ -45,6 +46,7 @@ export default function RootLayout({
             duration={3000}
             theme="dark"
           />
+          <Footer/>
         </ThemeProvider>
       </body>
     </html>
