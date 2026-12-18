@@ -40,6 +40,7 @@ const navLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const isDashboardRoute = pathname.startsWith("/dashboard");
 
   const { data: session, isPending } = useSession();
 
@@ -118,7 +119,8 @@ export default function Navbar() {
       setMobileOpen(false);
 
       toast.success("Logged Out Successfully", {
-        description: "You have been logged out of your BloodLink account.",
+        description:
+          "You have been logged out of your BloodLink account.",
       });
 
       router.push("/login");
@@ -134,12 +136,8 @@ export default function Navbar() {
     }
   };
 
-  // Avatar Component
-  const Avatar = ({
-    size = "normal",
-  }: {
-    size?: "normal" | "small";
-  }) => {
+  // Avatar JSX
+  const avatar = (size: "normal" | "small" = "normal") => {
     const sizeClass =
       size === "small" ? "h-9 w-9 text-sm" : "h-11 w-11 text-base";
 
@@ -160,8 +158,8 @@ export default function Navbar() {
     );
   };
 
-  // Role Badge
-  const RoleBadge = () => (
+  // Role Badge JSX
+  const roleBadge = (
     <span
       className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${
         isAdmin
@@ -172,6 +170,10 @@ export default function Navbar() {
       {roleName}
     </span>
   );
+
+  if (isDashboardRoute) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-xl">
@@ -228,7 +230,10 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           {isPending ? (
             <div className="flex h-11 w-11 items-center justify-center">
-              <Loader2 className="animate-spin text-red-600" size={22} />
+              <Loader2
+                className="animate-spin text-red-600"
+                size={22}
+              />
             </div>
           ) : user ? (
             <div className="relative" ref={dropdownRef}>
@@ -241,7 +246,7 @@ export default function Navbar() {
                 aria-expanded={dropdownOpen}
                 aria-label="Open profile menu"
               >
-                <Avatar />
+                {avatar()}
 
                 <div className="text-left">
                   <div className="flex items-center gap-1.5">
@@ -249,7 +254,7 @@ export default function Navbar() {
                       {userName}
                     </span>
 
-                    <RoleBadge />
+                    {roleBadge}
                   </div>
 
                   <p className="text-[11px] text-gray-400">
@@ -272,7 +277,7 @@ export default function Navbar() {
                   {/* User Information */}
                   <div className="border-b border-gray-100 bg-gray-50/80 p-4">
                     <div className="flex items-center gap-3">
-                      <Avatar />
+                      {avatar()}
 
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-sm font-bold text-gray-900">
@@ -308,7 +313,10 @@ export default function Navbar() {
                     >
                       <LayoutDashboard size={18} />
                       Dashboard
-                      <ChevronRight size={16} className="ml-auto" />
+                      <ChevronRight
+                        size={16}
+                        className="ml-auto"
+                      />
                     </Link>
 
                     {/* Profile */}
@@ -319,7 +327,10 @@ export default function Navbar() {
                     >
                       <UserRound size={18} />
                       Profile
-                      <ChevronRight size={16} className="ml-auto" />
+                      <ChevronRight
+                        size={16}
+                        className="ml-auto"
+                      />
                     </Link>
 
                     {/* Settings */}
@@ -330,7 +341,10 @@ export default function Navbar() {
                     >
                       <Settings size={18} />
                       Settings
-                      <ChevronRight size={16} className="ml-auto" />
+                      <ChevronRight
+                        size={16}
+                        className="ml-auto"
+                      />
                     </Link>
                   </div>
 
@@ -343,12 +357,17 @@ export default function Navbar() {
                       className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                     >
                       {isLoggingOut ? (
-                        <Loader2 size={18} className="animate-spin" />
+                        <Loader2
+                          size={18}
+                          className="animate-spin"
+                        />
                       ) : (
                         <LogOut size={18} />
                       )}
 
-                      {isLoggingOut ? "Logging out..." : "Logout"}
+                      {isLoggingOut
+                        ? "Logging out..."
+                        : "Logout"}
                     </button>
                   </div>
                 </div>
@@ -384,7 +403,11 @@ export default function Navbar() {
           aria-label="Toggle navigation"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X size={23} /> : <Menu size={23} />}
+          {mobileOpen ? (
+            <X size={23} />
+          ) : (
+            <Menu size={23} />
+          )}
         </button>
       </nav>
 
@@ -414,14 +437,17 @@ export default function Navbar() {
             <div className="mt-3 border-t border-gray-100 pt-4">
               {isPending ? (
                 <div className="flex justify-center py-4">
-                  <Loader2 className="animate-spin text-red-600" size={22} />
+                  <Loader2
+                    className="animate-spin text-red-600"
+                    size={22}
+                  />
                 </div>
               ) : user ? (
                 <div className="space-y-3">
 
                   {/* User Information */}
                   <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
-                    <Avatar />
+                    {avatar("small")}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -429,7 +455,7 @@ export default function Navbar() {
                           {userName}
                         </h3>
 
-                        <RoleBadge />
+                        {roleBadge}
                       </div>
 
                       <p className="truncate text-xs text-gray-500">
@@ -446,7 +472,10 @@ export default function Navbar() {
                   >
                     <LayoutDashboard size={18} />
                     Dashboard
-                    <ChevronRight size={17} className="ml-auto" />
+                    <ChevronRight
+                      size={17}
+                      className="ml-auto"
+                    />
                   </Link>
 
                   {/* Profile */}
@@ -457,7 +486,10 @@ export default function Navbar() {
                   >
                     <UserRound size={18} />
                     Profile
-                    <ChevronRight size={17} className="ml-auto" />
+                    <ChevronRight
+                      size={17}
+                      className="ml-auto"
+                    />
                   </Link>
 
                   {/* Settings */}
@@ -468,7 +500,10 @@ export default function Navbar() {
                   >
                     <Settings size={18} />
                     Settings
-                    <ChevronRight size={17} className="ml-auto" />
+                    <ChevronRight
+                      size={17}
+                      className="ml-auto"
+                    />
                   </Link>
 
                   {/* Logout */}
@@ -479,12 +514,17 @@ export default function Navbar() {
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
                   >
                     {isLoggingOut ? (
-                      <Loader2 size={18} className="animate-spin" />
+                      <Loader2
+                        size={18}
+                        className="animate-spin"
+                      />
                     ) : (
                       <LogOut size={18} />
                     )}
 
-                    {isLoggingOut ? "Logging out..." : "Logout"}
+                    {isLoggingOut
+                      ? "Logging out..."
+                      : "Logout"}
                   </button>
                 </div>
               ) : (

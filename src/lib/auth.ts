@@ -1,10 +1,14 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { MongoClient } from "mongodb";
+import { db } from "@/lib/mongodb";
 
-const mongoClient = new MongoClient(process.env.MONGO_URI!);
+export const USER_ROLES = [
+  "donor",
+  "volunteer",
+  "admin",
+] as const;
 
-const db = mongoClient.db("BloodLink");
+export type UserRole = (typeof USER_ROLES)[number];
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
@@ -21,6 +25,20 @@ export const auth = betterAuth({
 
   user: {
     additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "donor",
+        input: false,
+      },
+
+      status: {
+        type: "string",
+        required: false,
+        defaultValue: "active",
+        input: false,
+      },
+
       bloodGroup: {
         type: "string",
         required: true,

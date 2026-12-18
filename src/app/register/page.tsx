@@ -213,6 +213,39 @@ export default function RegisterPage() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [formData.district, upazilas]);
 
+  // ================= PASSWORD VALIDATION =================
+
+  const passwordChecks = [
+    {
+      label: "At least 8 characters",
+      valid: formData.password.length >= 8,
+    },
+    {
+      label: "One uppercase letter (A-Z)",
+      valid: /[A-Z]/.test(formData.password),
+    },
+    {
+      label: "One lowercase letter (a-z)",
+      valid: /[a-z]/.test(formData.password),
+    },
+    {
+      label: "One number (0-9)",
+      valid: /[0-9]/.test(formData.password),
+    },
+    {
+      label: "One special character (!@#$...)",
+      valid: /[^A-Za-z0-9]/.test(formData.password),
+    },
+  ];
+
+  const isPasswordValid = passwordChecks.every(
+    (check) => check.valid
+  );
+
+  const isConfirmPasswordValid =
+    formData.confirmPassword.length > 0 &&
+    formData.password === formData.confirmPassword;
+
   // ================= HANDLE CHANGE =================
 
   const handleChange = (
@@ -241,7 +274,10 @@ export default function RegisterPage() {
       return "Please enter a valid email address.";
     }
 
-    if (formData.avatar && !/^https?:\/\/.+/i.test(formData.avatar)) {
+    if (
+      formData.avatar &&
+      !/^https?:\/\/.+/i.test(formData.avatar)
+    ) {
       return "Please enter a valid avatar URL.";
     }
 
@@ -257,27 +293,11 @@ export default function RegisterPage() {
       return "Please select your upazila.";
     }
 
-    if (formData.password.length < 8) {
-      return "Password must contain at least 8 characters.";
+    if (!isPasswordValid) {
+      return "Please fulfill all password requirements.";
     }
 
-    if (!/[A-Z]/.test(formData.password)) {
-      return "Password needs an uppercase letter.";
-    }
-
-    if (!/[a-z]/.test(formData.password)) {
-      return "Password needs a lowercase letter.";
-    }
-
-    if (!/[0-9]/.test(formData.password)) {
-      return "Password needs a number.";
-    }
-
-    if (!/[^A-Za-z0-9]/.test(formData.password)) {
-      return "Password needs a special character.";
-    }
-
-    if (formData.password !== formData.confirmPassword) {
+    if (!isConfirmPasswordValid) {
       return "Passwords do not match.";
     }
 
@@ -306,12 +326,25 @@ export default function RegisterPage() {
       return;
     }
 
-    const districtName =
-      districts.find((item) => item.id === formData.district)?.name ?? "";
+    const selectedDistrict = districts.find(
+      (item) => item.id === formData.district
+    );
 
-    const upazilaName =
-      filteredUpazilas.find((item) => item.id === formData.upazila)?.name ??
-      "";
+    const selectedUpazila = filteredUpazilas.find(
+      (item) => item.id === formData.upazila
+    );
+
+    if (!selectedDistrict || !selectedUpazila) {
+      const message = "Please select a valid district and upazila.";
+
+      setError(message);
+
+      toast.error("Invalid Location", {
+        description: message,
+      });
+
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -329,10 +362,12 @@ export default function RegisterPage() {
 
           // Additional user fields
           bloodGroup: formData.bloodGroup,
-          district: districtName,
-          districtId: formData.district,
-          upazila: upazilaName,
-          upazilaId: formData.upazila,
+
+          district: selectedDistrict.name,
+          districtId: selectedDistrict.id,
+
+          upazila: selectedUpazila.name,
+          upazilaId: selectedUpazila.id,
 
           callbackURL: "/dashboard",
         });
@@ -343,6 +378,7 @@ export default function RegisterPage() {
           "Registration failed. Please try again.";
 
         setError(message);
+
         toast.dismiss(toastId);
 
         toast.error("Registration Failed", {
@@ -353,9 +389,11 @@ export default function RegisterPage() {
       }
 
       if (!data) {
-        const message = "Account creation failed. Please try again.";
+        const message =
+          "Account creation failed. Please try again.";
 
         setError(message);
+
         toast.dismiss(toastId);
 
         toast.error("Registration Failed", {
@@ -377,11 +415,12 @@ export default function RegisterPage() {
       });
 
       setFormData(initialForm);
+
       setShowPassword(false);
       setShowConfirmPassword(false);
 
       setTimeout(() => {
-        router.push("/dashboard");
+        router.replace("/dashboard");
         router.refresh();
       }, 1500);
     } catch (err) {
@@ -393,6 +432,7 @@ export default function RegisterPage() {
           : "Something went wrong. Please try again.";
 
       setError(message);
+
       toast.dismiss(toastId);
 
       toast.error("Something Went Wrong", {
@@ -411,12 +451,14 @@ export default function RegisterPage() {
   const selectClass =
     "w-full appearance-none rounded-xl border border-[#333333] bg-[#222222] px-4 py-3.5 text-sm text-gray-200 outline-none transition focus:border-red-600 focus:ring-4 focus:ring-red-600/10 disabled:cursor-not-allowed disabled:opacity-50";
 
-  const labelClass = "mb-2 block text-sm font-semibold text-gray-300";
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-gray-300";
 
   // ================= UI =================
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#090909] px-4 py-10 sm:px-6 lg:py-16">
+
       {/* BLOOD DROP ANIMATION */}
 
       <div
@@ -461,29 +503,33 @@ export default function RegisterPage() {
       </div>
 
       <div className="relative z-10 mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-[#292929] bg-[#151515] shadow-2xl shadow-black/60 lg:grid-cols-5">
+
         {/* LEFT BRANDING PANEL */}
 
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#101010] p-10 text-gray-200 lg:col-span-2 lg:flex">
-          <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border-[50px] border-red-600/10" />
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-red-950 via-red-800 to-red-600 p-10 text-white lg:col-span-2 lg:flex">
 
-          <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-[45px] border-red-600/10" />
+          <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border-[50px] border-white/10" />
+
+          <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-[45px] border-white/10" />
 
           <div className="relative z-10">
+
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-900/40">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 shadow-lg backdrop-blur-sm">
                 <Droplet size={29} fill="currentColor" />
               </div>
 
               <span className="text-2xl font-black tracking-tight">
-                Blood<span className="text-red-500">Link</span>
+                Blood<span className="text-red-200">Link</span>
               </span>
             </Link>
 
             <div className="mt-24">
-              <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-4 py-2">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
 
-                <span className="text-xs font-bold uppercase tracking-widest text-red-400">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-sm">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+
+                <span className="text-xs font-bold uppercase tracking-widest text-white">
                   Be someone&apos;s hero
                 </span>
               </div>
@@ -491,49 +537,58 @@ export default function RegisterPage() {
               <h2 className="mt-7 text-4xl font-black leading-tight tracking-tight">
                 Give Blood.
                 <br />
-                <span className="text-red-500">Save Lives.</span>
+                <span className="text-red-200">
+                  Save Lives.
+                </span>
               </h2>
 
-              <p className="mt-6 text-sm leading-7 text-gray-400">
+              <p className="mt-6 text-sm leading-7 text-red-100">
                 Every drop counts. Join our growing community of blood
                 donors and help connect those in need with lifesaving donors.
               </p>
             </div>
 
             <div className="mt-12 space-y-6">
+
               {[
                 "Connect with people who need blood",
                 "Manage your donation history",
                 "Make a real difference in someone's life",
               ].map((item) => (
                 <div key={item} className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-600/20 bg-red-600/10 text-red-500">
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white">
                     <CheckCircle2 size={18} />
                   </div>
 
-                  <span className="text-sm font-medium text-gray-300">
+                  <span className="text-sm font-medium text-white">
                     {item}
                   </span>
+
                 </div>
               ))}
+
             </div>
           </div>
 
-          <div className="relative z-10 border-t border-[#292929] pt-6">
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <ShieldCheck size={18} className="text-red-500" />
+          <div className="relative z-10 border-t border-white/20 pt-6">
+
+            <div className="flex items-center gap-2 text-sm text-red-100">
+              <ShieldCheck size={18} />
               Together, we can save lives.
             </div>
 
-            <p className="mt-4 text-xs text-gray-600">
+            <p className="mt-4 text-xs text-red-200/70">
               © 2026 BloodLink. All rights reserved.
             </p>
+
           </div>
         </aside>
 
         {/* REGISTRATION FORM */}
 
         <section className="p-6 sm:p-10 lg:col-span-3 lg:p-12">
+
           {/* MOBILE LOGO */}
 
           <Link
@@ -554,6 +609,7 @@ export default function RegisterPage() {
           {/* HEADING */}
 
           <div className="mb-9">
+
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-red-600/20 bg-red-600/10 text-red-500">
               <UserPlus size={25} />
             </div>
@@ -569,12 +625,15 @@ export default function RegisterPage() {
             <p className="mt-3 text-sm leading-6 text-gray-500">
               Create your account and become a part of something meaningful.
             </p>
+
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-7">
+
             {/* PERSONAL INFORMATION */}
 
             <div>
+
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-6 w-1 rounded-full bg-red-600" />
 
@@ -584,6 +643,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-4">
+
                 {/* NAME */}
 
                 <div>
@@ -636,7 +696,9 @@ export default function RegisterPage() {
                 {/* AVATAR */}
 
                 <div>
-                  <label className={labelClass}>Avatar Image URL</label>
+                  <label className={labelClass}>
+                    Avatar Image URL
+                  </label>
 
                   <div className="relative">
                     <Camera
@@ -654,12 +716,14 @@ export default function RegisterPage() {
                     />
                   </div>
                 </div>
+
               </div>
             </div>
 
             {/* BLOOD & LOCATION */}
 
             <div>
+
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-6 w-1 rounded-full bg-red-600" />
 
@@ -669,6 +733,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
+
                 {/* BLOOD GROUP */}
 
                 <div>
@@ -688,7 +753,9 @@ export default function RegisterPage() {
                       onChange={handleChange}
                       className={`${selectClass} pl-11`}
                     >
-                      <option value="">Select group</option>
+                      <option value="">
+                        Select group
+                      </option>
 
                       {bloodGroups.map((group) => (
                         <option key={group} value={group}>
@@ -776,6 +843,7 @@ export default function RegisterPage() {
                     </select>
                   </div>
                 </div>
+
               </div>
 
               {loadingLocations && (
@@ -792,15 +860,16 @@ export default function RegisterPage() {
 
               {!loadingLocations && !locationError && (
                 <p className="mt-3 text-xs text-gray-600">
-                  {districts.length} districts and {upazilas.length} upazilas
-                  loaded.
+                  {districts.length} districts and {upazilas.length} upazilas loaded.
                 </p>
               )}
+
             </div>
 
             {/* SECURITY INFORMATION */}
 
             <div>
+
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-6 w-1 rounded-full bg-red-600" />
 
@@ -810,6 +879,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-4">
+
                 {/* PASSWORD */}
 
                 <div>
@@ -847,10 +917,61 @@ export default function RegisterPage() {
                     </button>
                   </div>
 
-                  <p className="mt-2 text-xs leading-5 text-gray-600">
-                    Minimum 8 characters, uppercase, lowercase, number and
-                    special character.
-                  </p>
+                  {/* LIVE PASSWORD VALIDATION */}
+
+                  <div className="mt-4 rounded-xl border border-[#333333] bg-[#1b1b1b] p-4">
+
+                    <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">
+                      Password Requirements
+                    </p>
+
+                    <div className="space-y-2">
+
+                      {passwordChecks.map((check) => (
+                        <div
+                          key={check.label}
+                          className="flex items-center gap-2 text-xs"
+                        >
+                          <CheckCircle2
+                            size={15}
+                            className={
+                              check.valid
+                                ? "text-green-500"
+                                : "text-gray-600"
+                            }
+                          />
+
+                          <span
+                            className={
+                              check.valid
+                                ? "text-green-400"
+                                : "text-gray-500"
+                            }
+                          >
+                            {check.label}
+                          </span>
+                        </div>
+                      ))}
+
+                    </div>
+
+                    {formData.password.length > 0 && (
+                      <div className="mt-3 border-t border-[#333333] pt-3">
+                        <p
+                          className={`text-xs font-semibold ${
+                            isPasswordValid
+                              ? "text-green-400"
+                              : "text-red-400"
+                          }`}
+                        >
+                          {isPasswordValid
+                            ? "✓ Your password is strong!"
+                            : "Please complete all requirements."}
+                        </p>
+                      </div>
+                    )}
+
+                  </div>
                 </div>
 
                 {/* CONFIRM PASSWORD */}
@@ -891,7 +1012,36 @@ export default function RegisterPage() {
                       )}
                     </button>
                   </div>
+
+                  {formData.confirmPassword.length > 0 && (
+                    <div className="mt-3 flex items-center gap-2">
+
+                      <CheckCircle2
+                        size={16}
+                        className={
+                          isConfirmPasswordValid
+                            ? "text-green-500"
+                            : "text-red-500"
+                        }
+                      />
+
+                      <span
+                        className={`text-xs font-semibold ${
+                          isConfirmPasswordValid
+                            ? "text-green-400"
+                            : "text-red-400"
+                        }`}
+                      >
+                        {isConfirmPasswordValid
+                          ? "Passwords match!"
+                          : "Passwords do not match!"}
+                      </span>
+
+                    </div>
+                  )}
+
                 </div>
+
               </div>
             </div>
 
@@ -916,7 +1066,9 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={
-                loadingLocations || !!locationError || isSubmitting
+                loadingLocations ||
+                !!locationError ||
+                isSubmitting
               }
               className="group flex w-full items-center justify-center gap-3 rounded-xl bg-red-600 py-4 text-sm font-extrabold text-gray-100 shadow-lg shadow-red-950/40 transition hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-xl hover:shadow-red-950/50 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -936,6 +1088,7 @@ export default function RegisterPage() {
 
             <p className="text-center text-sm text-gray-500">
               Already have an account?{" "}
+
               <Link
                 href="/login"
                 className="font-extrabold text-red-500 transition hover:text-red-400"
@@ -948,6 +1101,7 @@ export default function RegisterPage() {
               Your information is protected and will only be used for blood
               donation activities.
             </p>
+
           </form>
         </section>
       </div>
@@ -1001,6 +1155,7 @@ export default function RegisterPage() {
           }
         }
       `}</style>
+
     </main>
   );
 }
