@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import { useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
+
 import {
   Droplet,
   MapPin,
@@ -68,10 +69,10 @@ export default function CreateDonationRequestPage() {
   const [districts, setDistricts] = useState<District[]>([]);
   const [upazilas, setUpazilas] = useState<string[]>([]);
 
-  const [loadingLocations, setLoadingLocations] = useState(false);
+  const [loadingLocations, setLoadingLocations] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  // Fetch all Bangladesh districts and upazilas
+  // Fetch Bangladesh districts and upazilas
   useEffect(() => {
     const fetchLocations = async () => {
       try {
@@ -82,21 +83,18 @@ export default function CreateDonationRequestPage() {
         );
 
         if (!divisionResponse.ok) {
-          throw new Error("Could not load divisions");
+          throw new Error("Failed to load divisions");
         }
 
         const divisionResult: ApiResponse<Division[]> =
           await divisionResponse.json();
 
-        const divisions = divisionResult.data;
-
-        if (!Array.isArray(divisions) || divisions.length === 0) {
-          throw new Error("Invalid division response");
+        if (!Array.isArray(divisionResult.data)) {
+          throw new Error("Invalid division data");
         }
 
-        // Fetch districts and upazilas for every division
         const results = await Promise.all(
-          divisions.map(async (division) => {
+          divisionResult.data.map(async (division) => {
             const response = await fetch(
               `https://bdapis.com/api/v1.2/division/${encodeURIComponent(
                 division.division.toLowerCase()
@@ -114,7 +112,7 @@ export default function CreateDonationRequestPage() {
 
             if (!Array.isArray(result.data)) {
               throw new Error(
-                `Invalid data for ${division.division}`
+                `Invalid district data for ${division.division}`
               );
             }
 
@@ -125,22 +123,16 @@ export default function CreateDonationRequestPage() {
         const allDistricts = results.flat();
 
         if (allDistricts.length === 0) {
-          throw new Error("No district data received");
+          throw new Error("No districts found");
         }
 
         setDistricts(allDistricts);
 
-        console.log("Loaded districts:", allDistricts);
-        console.log(
-          "Total districts:",
-          allDistricts.length
-        );
-
       } catch (error) {
-        console.error("Location loading error:", error);
+        console.error("Location API error:", error);
 
         toast.error(
-          "Could not load locations. Please refresh the page."
+          "Could not load districts. Please refresh the page."
         );
       } finally {
         setLoadingLocations(false);
@@ -152,7 +144,7 @@ export default function CreateDonationRequestPage() {
 
   // Handle district selection
   const handleDistrictChange = (
-    e: React.ChangeEvent<HTMLSelectElement>
+    e: ChangeEvent<HTMLSelectElement>
   ) => {
     const selectedDistrict = e.target.value;
 
@@ -184,7 +176,7 @@ export default function CreateDonationRequestPage() {
 
   // Handle input changes
   const handleChange = (
-    e: React.ChangeEvent<
+    e: ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
@@ -209,6 +201,14 @@ export default function CreateDonationRequestPage() {
 
     if (loading) return;
 
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    if (!API_URL) {
+      toast.error("API URL is missing. Check your .env.local file.");
+      console.error("NEXT_PUBLIC_API_URL is not configured");
+      return;
+    }
+
     setLoading(true);
 
     const toastId = toast.loading(
@@ -217,7 +217,7 @@ export default function CreateDonationRequestPage() {
 
     try {
       const response = await fetch(
-        "http://localhost:8000/donation",
+        `${API_URL.replace(/\/$/, "")}/donation`,
         {
           method: "POST",
           headers: {
@@ -233,8 +233,30 @@ export default function CreateDonationRequestPage() {
         }
       );
 
+      const responseText = await response.text();
+
+      let result: {
+        message?: string;
+        error?: string;
+        success?: boolean;
+      } = {};
+
+      try {
+        result = responseText
+          ? JSON.parse(responseText)
+          : {};
+      } catch {
+        result = {
+          message: responseText,
+        };
+      }
+
       if (!response.ok) {
-        throw new Error("Failed to submit donation request");
+        throw new Error(
+          result.message ||
+          result.error ||
+          `Server error: ${response.status}`
+        );
       }
 
       toast.success(
@@ -246,12 +268,15 @@ export default function CreateDonationRequestPage() {
       setUpazilas([]);
 
     } catch (error) {
-      console.error(error);
+      console.error("Donation submission error:", error);
 
       toast.error(
-        "Something went wrong. Please try again.",
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
         { id: toastId }
       );
+
     } finally {
       setLoading(false);
     }
@@ -384,9 +409,7 @@ export default function CreateDonationRequestPage() {
                   className={inputClass}
                   required
                 >
-                  <option value="">
-                    Select blood group
-                  </option>
+                  <option value="">Select blood group</option>
 
                   {bloodGroups.map((group) => (
                     <option key={group} value={group}>
@@ -459,10 +482,7 @@ export default function CreateDonationRequestPage() {
                     .slice()
                     .sort((a, b) => a.localeCompare(b))
                     .map((upazila) => (
-                      <option
-                        key={upazila}
-                        value={upazila}
-                      >
+                      <option key={upazila} value={upazila}>
                         {upazila}
                       </option>
                     ))}
