@@ -1,8 +1,10 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-session";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 
-export default async function FundingLayout({
+export const instant = false;
+
+export default async function DashboardRouteLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -10,7 +12,7 @@ export default async function FundingLayout({
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/login?callbackUrl=/funding");
+    redirect("/login?callbackUrl=/dashboard");
   }
 
   if (user.status === "blocked") {

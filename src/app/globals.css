@@ -128,3 +128,78 @@
     @apply font-sans;
   }
 }
+
+/* Dark-mode compatibility for existing light utility classes */
+.dark .bg-white,
+.dark [class~="bg-white/95"],
+.dark [class~="bg-white/90"],
+.dark [class~="bg-white/80"],
+.dark [class~="bg-white/70"] {
+  background-color: var(--card);
+}
+
+.dark [class~="bg-[#F8FAFC]"] {
+  background-color: var(--background);
+}
+
+.dark .bg-gray-50,
+.dark .bg-gray-100,
+.dark [class~="bg-gray-50/70"],
+.dark [class~="bg-gray-50/80"],
+.dark [class~="bg-gray-50/60"],
+.dark [class~="bg-gray-50/50"] {
+  background-color: var(--muted);
+}
+
+.dark .bg-red-50 {
+  background-color: color-mix(in oklab, #ef4444 16%, transparent);
+}
+
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark [class~="border-gray-200/80"],
+.dark [class~="border-gray-200/70"] {
+  border-color: var(--border);
+}
+
+.dark .text-gray-900,
+.dark .text-gray-800 {
+  color: var(--foreground);
+}
+
+.dark .text-gray-700 {
+  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+}
+
+.dark .text-gray-600 {
+  color: color-mix(in oklab, var(--foreground) 72%, transparent);
+}
+
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: var(--muted-foreground);
+}
+
+.dark .text-red-600,
+.dark [class~="hover:text-red-600"]:hover {
+  color: #f87171;
+}
+
+.dark .text-red-700,
+.dark [class~="hover:text-red-700"]:hover {
+  color: #fca5a5;
+}
+
+.dark [class~="hover:bg-gray-50"]:hover,
+.dark [class~="hover:bg-gray-100"]:hover,
+.dark [class~="hover:bg-gray-50/50"]:hover,
+.dark [class~="hover:bg-gray-50/60"]:hover {
+  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.dark [class~="hover:bg-red-50"]:hover,
+.dark [class~="hover:bg-red-50/50"]:hover,
+.dark [class~="hover:bg-red-50/60"]:hover,
+.dark [class~="hover:bg-red-50/80"]:hover {
+  background-color: color-mix(in oklab, #ef4444 20%, transparent);
+}

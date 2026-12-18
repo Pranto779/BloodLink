@@ -23,6 +23,24 @@ function getPageMeta(pathname: string): { title: string; description: string } {
       description: "Track your BloodLink activity and key information at a glance.",
     };
   }
+  if (pathname === "/dashboard/donor") {
+    return {
+      title: "Donor Dashboard",
+      description: "Track your donation requests and BloodLink activity at a glance.",
+    };
+  }
+  if (pathname === "/dashboard/admin") {
+    return {
+      title: "Admin Dashboard",
+      description: "Monitor users, donation requests, funding, and recent activity.",
+    };
+  }
+  if (pathname === "/dashboard/volunteer") {
+    return {
+      title: "Volunteer Dashboard",
+      description: "Track blood donation requests and recent activity at a glance.",
+    };
+  }
   if (pathname.startsWith("/dashboard/profile")) {
     return { title: "My Profile", description: "View and manage your personal information." };
   }
@@ -38,7 +56,7 @@ function getPageMeta(pathname: string): { title: string; description: string } {
   if (pathname.startsWith("/dashboard/all-blood-donation-request")) {
     return { title: "All Blood Donation Requests", description: "Review and manage all donation requests." };
   }
-  if (pathname.startsWith("/funding")) {
+  if (pathname.startsWith("/dashboard/funding")) {
     return { title: "Funding", description: "View funding records and support BloodLink." };
   }
   return { title: "Dashboard", description: "Manage your BloodLink account." };

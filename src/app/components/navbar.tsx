@@ -21,25 +21,36 @@ import {
 
 import { useSession, signOut } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { ThemeToggle } from "./theme-toggle";
 
 const navLinks = [
-  {
-    name: "Home",
-    href: "/",
-  },
-  {
-    name: "Donation Requests",
-    href: "/donation-requests",
-  },
-  {
-    name: "Search Donors",
-    href: "/search",
-  },
+  { name: "Home", href: "/" },
+  { name: "Donation Requests", href: "/donation-requests" },
+  { name: "Search Donors", href: "/search" },
 ];
+
+const roleConfig = {
+  donor: {
+    name: "Donor",
+    dashboard: "/dashboard/donor",
+    badge: "bg-red-50 text-red-600",
+  },
+  admin: {
+    name: "Admin",
+    dashboard: "/dashboard/admin",
+    badge: "bg-purple-100 text-purple-700",
+  },
+  volunteer: {
+    name: "Volunteer",
+    dashboard: "/dashboard/volunteer",
+    badge: "bg-blue-100 text-blue-700",
+  },
+};
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+
   const isDashboardRoute = pathname.startsWith("/dashboard");
 
   const { data: session, isPending } = useSession();
@@ -56,13 +67,17 @@ export default function Navbar() {
   const userEmail = user?.email || "";
   const userImage = user?.image;
 
-  // User Role
+  // Dynamic User Role
   const userRole =
     (user as typeof user & { role?: string })?.role?.toLowerCase() ||
     "donor";
 
-  const isAdmin = userRole === "admin";
-  const roleName = isAdmin ? "Admin" : "Donor";
+  const currentRole =
+    roleConfig[userRole as keyof typeof roleConfig] ||
+    roleConfig.donor;
+
+  const roleName = currentRole.name;
+  const dashboardLink = currentRole.dashboard;
 
   // Avatar Initial
   const avatarLetter = userName.trim().charAt(0).toUpperCase() || "U";
@@ -74,15 +89,10 @@ export default function Navbar() {
   };
 
   // Close Menus
-  const closeMenu = () => {
-    setMobileOpen(false);
-  };
+  const closeMenu = () => setMobileOpen(false);
+  const closeDropdown = () => setDropdownOpen(false);
 
-  const closeDropdown = () => {
-    setDropdownOpen(false);
-  };
-
-  // Close Dropdown on Outside Click
+  // Outside Click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -136,7 +146,7 @@ export default function Navbar() {
     }
   };
 
-  // Avatar JSX
+  // Avatar
   const avatar = (size: "normal" | "small" = "normal") => {
     const sizeClass =
       size === "small" ? "h-9 w-9 text-sm" : "h-11 w-11 text-base";
@@ -158,19 +168,16 @@ export default function Navbar() {
     );
   };
 
-  // Role Badge JSX
+  // Dynamic Role Badge
   const roleBadge = (
     <span
-      className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${
-        isAdmin
-          ? "bg-purple-100 text-purple-700"
-          : "bg-red-50 text-red-600"
-      }`}
+      className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${currentRole.badge}`}
     >
       {roleName}
     </span>
   );
 
+  // Hide Navbar on Dashboard
   if (isDashboardRoute) {
     return null;
   }
@@ -228,12 +235,10 @@ export default function Navbar() {
 
         {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           {isPending ? (
             <div className="flex h-11 w-11 items-center justify-center">
-              <Loader2
-                className="animate-spin text-red-600"
-                size={22}
-              />
+              <Loader2 className="animate-spin text-red-600" size={22} />
             </div>
           ) : user ? (
             <div className="relative" ref={dropdownRef}>
@@ -253,7 +258,6 @@ export default function Navbar() {
                     <span className="max-w-[110px] truncate text-sm font-bold text-gray-800">
                       {userName}
                     </span>
-
                     {roleBadge}
                   </div>
 
@@ -289,11 +293,7 @@ export default function Navbar() {
                         </p>
 
                         <span
-                          className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                            isAdmin
-                              ? "bg-purple-100 text-purple-700"
-                              : "bg-red-50 text-red-600"
-                          }`}
+                          className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${currentRole.badge}`}
                         >
                           <ShieldCheck size={12} />
                           {roleName} Account
@@ -307,44 +307,35 @@ export default function Navbar() {
 
                     {/* Dashboard */}
                     <Link
-                      href="/dashboard"
+                      href={dashboardLink}
                       onClick={closeDropdown}
                       className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
                     >
                       <LayoutDashboard size={18} />
                       Dashboard
-                      <ChevronRight
-                        size={16}
-                        className="ml-auto"
-                      />
+                      <ChevronRight size={16} className="ml-auto" />
                     </Link>
 
                     {/* Profile */}
                     <Link
-                      href="/dashboard/profile"
+                      href={`${dashboardLink}/profile`}
                       onClick={closeDropdown}
                       className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
                     >
                       <UserRound size={18} />
                       Profile
-                      <ChevronRight
-                        size={16}
-                        className="ml-auto"
-                      />
+                      <ChevronRight size={16} className="ml-auto" />
                     </Link>
 
                     {/* Settings */}
                     <Link
-                      href="/dashboard/settings"
+                      href={`${dashboardLink}/settings`}
                       onClick={closeDropdown}
                       className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
                     >
                       <Settings size={18} />
                       Settings
-                      <ChevronRight
-                        size={16}
-                        className="ml-auto"
-                      />
+                      <ChevronRight size={16} className="ml-auto" />
                     </Link>
                   </div>
 
@@ -357,17 +348,12 @@ export default function Navbar() {
                       className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                     >
                       {isLoggingOut ? (
-                        <Loader2
-                          size={18}
-                          className="animate-spin"
-                        />
+                        <Loader2 size={18} className="animate-spin" />
                       ) : (
                         <LogOut size={18} />
                       )}
 
-                      {isLoggingOut
-                        ? "Logging out..."
-                        : "Logout"}
+                      {isLoggingOut ? "Logging out..." : "Logout"}
                     </button>
                   </div>
                 </div>
@@ -395,20 +381,19 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-800 transition hover:bg-red-50 hover:text-red-600 lg:hidden"
-          aria-label="Toggle navigation"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? (
-            <X size={23} />
-          ) : (
-            <Menu size={23} />
-          )}
-        </button>
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-800 transition hover:bg-red-50 hover:text-red-600"
+            aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={23} /> : <Menu size={23} />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Menu */}
@@ -437,10 +422,7 @@ export default function Navbar() {
             <div className="mt-3 border-t border-gray-100 pt-4">
               {isPending ? (
                 <div className="flex justify-center py-4">
-                  <Loader2
-                    className="animate-spin text-red-600"
-                    size={22}
-                  />
+                  <Loader2 className="animate-spin text-red-600" size={22} />
                 </div>
               ) : user ? (
                 <div className="space-y-3">
@@ -454,7 +436,6 @@ export default function Navbar() {
                         <h3 className="truncate text-sm font-bold text-gray-900">
                           {userName}
                         </h3>
-
                         {roleBadge}
                       </div>
 
@@ -466,44 +447,35 @@ export default function Navbar() {
 
                   {/* Dashboard */}
                   <Link
-                    href="/dashboard"
+                    href={dashboardLink}
                     onClick={closeMenu}
                     className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
                   >
                     <LayoutDashboard size={18} />
                     Dashboard
-                    <ChevronRight
-                      size={17}
-                      className="ml-auto"
-                    />
+                    <ChevronRight size={17} className="ml-auto" />
                   </Link>
 
                   {/* Profile */}
                   <Link
-                    href="/dashboard/profile"
+                    href={`${dashboardLink}/profile`}
                     onClick={closeMenu}
                     className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
                   >
                     <UserRound size={18} />
                     Profile
-                    <ChevronRight
-                      size={17}
-                      className="ml-auto"
-                    />
+                    <ChevronRight size={17} className="ml-auto" />
                   </Link>
 
                   {/* Settings */}
                   <Link
-                    href="/dashboard/settings"
+                    href={`${dashboardLink}/settings`}
                     onClick={closeMenu}
                     className="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-red-50 hover:text-red-600"
                   >
                     <Settings size={18} />
                     Settings
-                    <ChevronRight
-                      size={17}
-                      className="ml-auto"
-                    />
+                    <ChevronRight size={17} className="ml-auto" />
                   </Link>
 
                   {/* Logout */}
@@ -514,17 +486,12 @@ export default function Navbar() {
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
                   >
                     {isLoggingOut ? (
-                      <Loader2
-                        size={18}
-                        className="animate-spin"
-                      />
+                      <Loader2 size={18} className="animate-spin" />
                     ) : (
                       <LogOut size={18} />
                     )}
 
-                    {isLoggingOut
-                      ? "Logging out..."
-                      : "Logout"}
+                    {isLoggingOut ? "Logging out..." : "Logout"}
                   </button>
                 </div>
               ) : (

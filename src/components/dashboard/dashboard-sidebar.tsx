@@ -30,32 +30,33 @@ interface NavItem {
 }
 
 function getNavItems(role: AppRole): NavItem[] {
+  const base = `/dashboard/${role}`;
   const commonEnd: NavItem[] = [
-    { label: "My Profile", href: "/dashboard/profile", icon: UserRound },
-    { label: "Funding", href: "/funding", icon: HandCoins },
+    { label: "My Profile", href: `${base}/profile`, icon: UserRound },
+    { label: "Funding", href: "/dashboard/funding", icon: HandCoins },
   ];
 
   if (role === "admin") {
     return [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
-      { label: "All Users", href: "/dashboard/all-users", icon: Users },
-      { label: "All Blood Donation Requests", href: "/dashboard/all-blood-donation-request", icon: ClipboardList },
+      { label: "Dashboard", href: base, icon: LayoutDashboard, exact: true },
+      { label: "All Users", href: `${base}/all-users`, icon: Users },
+      { label: "All Blood Donation Requests", href: `${base}/all-blood-donation-requests`, icon: ClipboardList },
       ...commonEnd,
     ];
   }
 
   if (role === "volunteer") {
     return [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
-      { label: "All Blood Donation Requests", href: "/dashboard/all-blood-donation-request", icon: ClipboardList },
+      { label: "Dashboard", href: base, icon: LayoutDashboard, exact: true },
+      { label: "All Blood Donation Requests", href: `${base}/all-blood-donation-requests`, icon: ClipboardList },
       ...commonEnd,
     ];
   }
 
   return [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
-    { label: "My Donation Requests", href: "/dashboard/my-donation-requests", icon: ClipboardList },
-    { label: "Create Donation Request", href: "/dashboard/create-donation-request", icon: PlusCircle },
+    { label: "Dashboard", href: base, icon: LayoutDashboard, exact: true },
+    { label: "My Donation Requests", href: `${base}/my-donation-requests`, icon: ClipboardList },
+    { label: "Create Donation Request", href: `${base}/create-donation-request`, icon: PlusCircle },
     ...commonEnd,
   ];
 }
