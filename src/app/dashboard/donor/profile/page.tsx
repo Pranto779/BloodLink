@@ -1,7 +1,7 @@
+import { ProfileSection } from "@/components/dashboard/profile-section";
+
+export const instant = false;
+
 export default function DonorProfilePage() {
-  return (
-    <div>
-      <h1>Donor Profile</h1>
-    </div>
-  );
+  return <ProfileSection role="donor" />;
 }

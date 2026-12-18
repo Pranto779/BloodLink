@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Save, Pencil, X, Mail, MapPin, Droplet, User as UserIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,8 +26,10 @@ export interface ProfileFormValues {
 }
 
 export function ProfileForm({ initialValues }: { initialValues: ProfileFormValues }) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [profile, setProfile] = useState<ProfileFormValues>(initialValues);
   const [values, setValues] = useState({
     name: initialValues.name ?? "",
     bloodGroup: initialValues.bloodGroup ?? "",
@@ -34,14 +37,14 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
     upazila: initialValues.upazila ?? "",
   });
 
-  const initial = initialValues.name?.trim().charAt(0).toUpperCase() || "U";
+  const initial = profile.name?.trim().charAt(0).toUpperCase() || "U";
 
   const handleCancel = () => {
     setValues({
-      name: initialValues.name ?? "",
-      bloodGroup: initialValues.bloodGroup ?? "",
-      district: initialValues.district ?? "",
-      upazila: initialValues.upazila ?? "",
+      name: profile.name ?? "",
+      bloodGroup: profile.bloodGroup ?? "",
+      district: profile.district ?? "",
+      upazila: profile.upazila ?? "",
     });
     setEditing(false);
   };
@@ -71,12 +74,21 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const json = await res.json();
+      const json = (await res.json()) as { user?: Partial<ProfileFormValues> };
       if (!res.ok) throw new Error(json.error || "Failed to update profile");
-      toast.success("Profile updated successfully");
+
+      const updated = json.user ?? {};
+      setProfile((current) => ({
+        ...current,
+        name: updated.name ?? values.name,
+        bloodGroup: updated.bloodGroup ?? values.bloodGroup,
+        district: updated.district ?? values.district,
+        upazila: updated.upazila ?? values.upazila,
+      }));
       setEditing(false);
-      // Refresh to sync server-rendered data
-      window.location.reload();
+      toast.success("Profile updated successfully");
+      // Sync server-rendered data (e.g. the sidebar and header) without a reload.
+      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to update profile");
     } finally {
@@ -90,16 +102,16 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
             <Avatar className="h-24 w-24 border-4 border-red-50">
-              <AvatarImage src={initialValues.image ?? undefined} alt={initialValues.name} />
+              <AvatarImage src={profile.image ?? undefined} alt={profile.name} />
               <AvatarFallback className="bg-red-50 text-2xl font-bold text-red-700">{initial}</AvatarFallback>
             </Avatar>
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">{initialValues.name}</h2>
-            <p className="mt-1 text-sm text-gray-500">{initialValues.email}</p>
+            <h2 className="mt-4 text-xl font-semibold text-gray-900">{profile.name}</h2>
+            <p className="mt-1 text-sm text-gray-500">{profile.email}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-semibold capitalize text-red-700 ring-1 ring-inset ring-red-100">
-                {initialValues.role}
+                {profile.role}
               </span>
-              <StatusBadge status={initialValues.status} />
+              <StatusBadge status={profile.status} />
             </div>
 
             <div className="mt-6 w-full space-y-3 border-t border-gray-100 pt-5 text-left">
@@ -109,7 +121,7 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Blood Group</p>
-                  <p className="font-medium text-gray-900">{initialValues.bloodGroup || "Not set"}</p>
+                  <p className="font-medium text-gray-900">{profile.bloodGroup || "Not set"}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 text-sm">
@@ -119,7 +131,7 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
                 <div>
                   <p className="text-xs text-gray-500">Location</p>
                   <p className="font-medium text-gray-900">
-                    {[initialValues.upazila, initialValues.district].filter(Boolean).join(", ") || "Not set"}
+                    {[profile.upazila, profile.district].filter(Boolean).join(", ") || "Not set"}
                   </p>
                 </div>
               </div>
@@ -171,7 +183,7 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <Input
                   id="email"
-                  value={initialValues.email}
+                  value={profile.email}
                   disabled
                   readOnly
                   className="bg-gray-50 pl-9 text-gray-500"

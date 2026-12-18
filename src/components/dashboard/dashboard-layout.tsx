@@ -41,19 +41,19 @@ function getPageMeta(pathname: string): { title: string; description: string } {
       description: "Track blood donation requests and recent activity at a glance.",
     };
   }
-  if (pathname.startsWith("/dashboard/profile")) {
+  if (pathname.endsWith("/profile")) {
     return { title: "My Profile", description: "View and manage your personal information." };
   }
-  if (pathname.startsWith("/dashboard/my-donation-requests")) {
+  if (pathname.includes("/my-donation-requests")) {
     return { title: "My Donation Requests", description: "Manage and track your donation requests." };
   }
-  if (pathname.startsWith("/dashboard/create-donation-request")) {
+  if (pathname.includes("/create-donation-request")) {
     return { title: "Create Donation Request", description: "Submit a new blood donation request." };
   }
-  if (pathname.startsWith("/dashboard/all-users")) {
+  if (pathname.includes("/all-users")) {
     return { title: "All Users", description: "Manage registered users, roles, and account status." };
   }
-  if (pathname.startsWith("/dashboard/all-blood-donation-request")) {
+  if (pathname.includes("/all-blood-donation-request")) {
     return { title: "All Blood Donation Requests", description: "Review and manage all donation requests." };
   }
   if (pathname.startsWith("/dashboard/funding")) {

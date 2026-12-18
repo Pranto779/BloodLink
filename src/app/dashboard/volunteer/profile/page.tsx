@@ -1,7 +1,7 @@
+import { ProfileSection } from "@/components/dashboard/profile-section";
+
+export const instant = false;
+
 export default function VolunteerProfilePage() {
-  return (
-    <div>
-      <h1>Volunteer Profile</h1>
-    </div>
-  );
+  return <ProfileSection role="volunteer" />;
 }

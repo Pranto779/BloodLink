@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const quickLinks = [
   { name: "Home", href: "/" },
@@ -35,6 +38,14 @@ function SocialIcon({ children }: { children: React.ReactNode }) {
 }
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // The dashboard has its own fixed sidebar layout and should not render the
+  // public footer, which would otherwise sit behind the sidebar.
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
+
   return (
     <footer className="relative overflow-hidden border-t bg-background text-foreground">
       <div className="pointer-events-none absolute -right-32 top-0 h-80 w-80 rounded-full bg-red-500/5 blur-3xl" />

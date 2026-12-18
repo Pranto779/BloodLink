@@ -1,8 +1,9 @@
 ﻿"use client";
 
-import { Menu, Bell, Droplet } from "lucide-react";
+import { Menu, Droplet } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/app/components/theme-toggle";
 
 interface DashboardHeaderProps {
   onMenuClick: () => void;
@@ -55,6 +56,7 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
         </div>
 
         <div className="flex items-center gap-3 border-l border-gray-200 pl-4">
+          <ThemeToggle />
           <div className="hidden text-right sm:block">
             <p className="text-sm font-semibold text-gray-900">{user.name}</p>
             <p className="text-xs text-gray-500">{roleLabel(user.role)}</p>
