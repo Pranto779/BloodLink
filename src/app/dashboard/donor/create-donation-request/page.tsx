@@ -188,7 +188,7 @@ export default function CreateDonationRequestPage() {
 
     if (loading) return;
 
-    const API_URL = "/api/donation-requests";
+    const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/donation`;
 
     setLoading(true);
 
@@ -202,7 +202,13 @@ export default function CreateDonationRequestPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          requesterName: user.name || "",
+          requesterEmail: user.email || "",
+          status: "pending",
+          createdAt: new Date(),
+        }),
       });
 
       const responseText = await response.text();

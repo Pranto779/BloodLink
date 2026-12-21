@@ -41,7 +41,7 @@ interface DonationRequest {
   donorEmail?: string;
 }
 
-const API_URL = "/api/donation-requests";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const statusStyles = {
   pending: {
@@ -81,23 +81,31 @@ export default function DonationRequestDetailsPage() {
 
     const fetchDonationDetails = async () => {
       try {
+        if (!API_URL) {
+          throw new Error("API URL is not configured.");
+        }
+
         const response = await fetch(
-          `${API_URL}/${encodeURIComponent(id)}`,
-          { cache: "no-store" }
+          `${API_URL}/donation-details/${encodeURIComponent(id)}`,
+          {
+            cache: "no-store",
+          }
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to load donation details.");
-        }
+        const data = await response.json();
 
-        const data: { request?: DonationRequest } = await response.json();
+        if (!response.ok) {
+          throw new Error(
+            data.message || "Failed to load donation details."
+          );
+        }
 
         if (isMounted) {
-          setRequest(data.request ?? null);
-          setError(!data.request);
+          setRequest(data);
+          setError(false);
         }
       } catch (err) {
-        console.error(err);
+        console.error("Donation Details Error:", err);
 
         if (isMounted) {
           setError(true);

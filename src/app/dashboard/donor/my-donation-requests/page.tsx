@@ -50,7 +50,8 @@ interface EditForm {
   requestMessage: string;
 }
 
-const API_URL = "/api/donation-requests";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const REFRESH_INTERVAL_MS = 15_000;
 
 const statusStyles: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-700",
@@ -95,38 +96,67 @@ export default function MyDonationRequestsPage() {
     if (isPending || !user?.email) return;
 
     let isMounted = true;
+    let hasLoaded = false;
 
     const fetchRequests = async () => {
       try {
-        const response = await fetch(`${API_URL}?mine=true`, {
-          cache: "no-store",
-        });
+        if (!API_URL) {
+          throw new Error("API URL is not configured.");
+        }
+
+        const response = await fetch(
+          `${API_URL}/donations/${encodeURIComponent(user.email)}`,
+          { cache: "no-store" }
+        );
 
         if (!response.ok) {
           throw new Error("Failed to load donation requests.");
         }
 
-        const data: { requests?: DonationRequest[] } = await response.json();
+        const data: DonationRequest[] = await response.json();
 
         if (isMounted) {
-          setRequests(Array.isArray(data.requests) ? data.requests : []);
+          setRequests(Array.isArray(data) ? data : []);
         }
       } catch (error) {
         console.error(error);
-        if (isMounted) {
+
+        if (isMounted && !hasLoaded) {
           toast.error(
             error instanceof Error ? error.message : "Something went wrong."
           );
         }
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted && !hasLoaded) {
+          hasLoaded = true;
+          setLoading(false);
+        }
       }
     };
 
     fetchRequests();
 
+    const interval = window.setInterval(
+      fetchRequests,
+      REFRESH_INTERVAL_MS
+    );
+
+    const handleFocus = () => fetchRequests();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        fetchRequests();
+      }
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     return () => {
       isMounted = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [user?.email, isPending]);
 
@@ -174,28 +204,39 @@ export default function MyDonationRequestsPage() {
     if (!editingRequest) return;
 
     try {
+      if (!API_URL) {
+        throw new Error("API URL is not configured.");
+      }
+
       setSaving(true);
 
-      const response = await fetch(`${API_URL}/${editingRequest._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editForm),
-      });
+      const response = await fetch(
+        `${API_URL}/donations/update/${editingRequest._id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(editForm),
+        }
+      );
 
       const json = (await response.json().catch(() => ({}))) as {
-        request?: DonationRequest;
-        error?: string;
+        message?: string;
       };
 
       if (!response.ok) {
-        throw new Error(json.error || "Failed to update donation request.");
+        throw new Error(json.message || "Failed to update donation request.");
       }
 
-      const updatedRequest = json.request ?? { ...editingRequest, ...editForm };
+      const updatedRequest = {
+        ...editingRequest,
+        ...editForm,
+      };
 
       setRequests((prev) =>
         prev.map((request) =>
-          request._id === editingRequest._id ? updatedRequest : request
+          request._id === editingRequest._id
+            ? updatedRequest
+            : request
         )
       );
 
@@ -204,6 +245,7 @@ export default function MyDonationRequestsPage() {
       setEditForm(initialEditForm);
     } catch (error) {
       console.error(error);
+
       toast.error(
         error instanceof Error ? error.message : "Update failed."
       );
@@ -217,17 +259,23 @@ export default function MyDonationRequestsPage() {
     if (!selectedRequest) return;
 
     try {
+      if (!API_URL) {
+        throw new Error("API URL is not configured.");
+      }
+
       setDeleting(true);
 
-      const response = await fetch(`${API_URL}/${selectedRequest._id}`, {
-        method: "DELETE",
-      });
+      const response = await fetch(
+        `${API_URL}/donations/delete/${selectedRequest._id}`,
+        { method: "DELETE" }
+      );
+
+      const json = (await response.json().catch(() => ({}))) as {
+        message?: string;
+      };
 
       if (!response.ok) {
-        const json = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(json.error || "Failed to delete donation request.");
+        throw new Error(json.message || "Failed to delete donation request.");
       }
 
       setRequests((prev) =>
@@ -238,6 +286,7 @@ export default function MyDonationRequestsPage() {
       setSelectedRequest(null);
     } catch (error) {
       console.error(error);
+
       toast.error(
         error instanceof Error ? error.message : "Delete failed."
       );
@@ -252,19 +301,27 @@ export default function MyDonationRequestsPage() {
     status: "done" | "canceled"
   ) => {
     try {
+      if (!API_URL) {
+        throw new Error("API URL is not configured.");
+      }
+
       setUpdatingId(id);
 
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
+      const response = await fetch(
+        `${API_URL}/donations/${id}/status`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        }
+      );
+
+      const json = (await response.json().catch(() => ({}))) as {
+        message?: string;
+      };
 
       if (!response.ok) {
-        const json = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(json.error || "Failed to update donation status.");
+        throw new Error(json.message || "Failed to update donation status.");
       }
 
       setRequests((prev) =>
@@ -276,6 +333,7 @@ export default function MyDonationRequestsPage() {
       toast.success(`Request marked as ${status}.`);
     } catch (error) {
       console.error(error);
+
       toast.error(
         error instanceof Error ? error.message : "Status update failed."
       );
@@ -297,6 +355,7 @@ export default function MyDonationRequestsPage() {
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <Droplet className="h-12 w-12 text-red-500" />
         <h2 className="text-xl font-bold">Please login first</h2>
+
         <Link
           href="/login"
           className="rounded-lg bg-red-600 px-6 py-3 text-white"
@@ -309,29 +368,29 @@ export default function MyDonationRequestsPage() {
 
   // Action Buttons
   const ActionButtons = ({ request }: { request: DonationRequest }) => (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-nowrap items-center gap-2 whitespace-nowrap">
       <Link
         href={`/dashboard/donor/my-donation-requests/${request._id}`}
         title="View Details"
-        className="shrink-0 rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
+        className="shrink-0 rounded-md bg-blue-50 p-1.5 text-blue-600 hover:bg-blue-100"
       >
-        <Eye size={16} />
+        <Eye size={14} />
       </Link>
 
       <button
         onClick={() => handleEdit(request)}
         title="Edit"
-        className="shrink-0 rounded-lg bg-yellow-50 p-2 text-yellow-600 hover:bg-yellow-100"
+        className="shrink-0 rounded-md bg-yellow-50 p-1.5 text-yellow-600 hover:bg-yellow-100"
       >
-        <Pencil size={16} />
+        <Pencil size={14} />
       </button>
 
       <button
         onClick={() => setSelectedRequest(request)}
         title="Delete"
-        className="shrink-0 rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100"
+        className="shrink-0 rounded-md bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
       >
-        <Trash2 size={16} />
+        <Trash2 size={14} />
       </button>
 
       {request.status === "inprogress" && (
@@ -340,12 +399,12 @@ export default function MyDonationRequestsPage() {
             onClick={() => handleStatusUpdate(request._id, "done")}
             disabled={updatingId === request._id}
             title="Mark as Done"
-            className="shrink-0 rounded-lg bg-green-50 p-2 text-green-600 disabled:opacity-50"
+            className="shrink-0 rounded-md bg-green-50 p-1.5 text-green-600 disabled:opacity-50"
           >
             {updatingId === request._id ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 size={14} className="animate-spin" />
             ) : (
-              <CheckCircle size={16} />
+              <CheckCircle size={14} />
             )}
           </button>
 
@@ -353,9 +412,9 @@ export default function MyDonationRequestsPage() {
             onClick={() => handleStatusUpdate(request._id, "canceled")}
             disabled={updatingId === request._id}
             title="Cancel Request"
-            className="shrink-0 rounded-lg bg-red-50 p-2 text-red-600 disabled:opacity-50"
+            className="shrink-0 rounded-md bg-red-50 p-1.5 text-red-600 disabled:opacity-50"
           >
-            <XCircle size={16} />
+            <XCircle size={14} />
           </button>
         </>
       )}
@@ -370,6 +429,7 @@ export default function MyDonationRequestsPage() {
           <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
             My Donation Requests
           </h1>
+
           <p className="mt-2 text-sm text-gray-500">
             Manage all your blood donation requests.
           </p>
@@ -407,6 +467,7 @@ export default function MyDonationRequestsPage() {
       {filteredRequests.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
           <Droplet className="mx-auto mb-4 h-12 w-12 text-red-400" />
+
           <h2 className="text-lg font-semibold text-gray-800">
             {requests.length === 0
               ? "You haven't created any donation requests yet."
@@ -424,66 +485,78 @@ export default function MyDonationRequestsPage() {
         </div>
       ) : (
         <>
-          {/* Desktop Table - No Horizontal Scroll */}
-          <div className="hidden w-full min-w-0 rounded-xl border border-gray-200 bg-white shadow-sm lg:block">
-            <table className="w-full table-fixed text-left text-xs xl:text-sm">
+          {/* Desktop Table */}
+          <div className="hidden w-full min-w-0 overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm lg:block">
+            <table className="w-full min-w-[950px] table-fixed text-left text-xs">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="w-[13%] px-2 py-4">Recipient</th>
-                  <th className="w-[19%] px-2 py-4">Location</th>
-                  <th className="w-[8%] px-2 py-4">Blood</th>
-                  <th className="w-[15%] px-2 py-4">Date & Time</th>
-                  <th className="w-[10%] px-2 py-4">Status</th>
-                  <th className="w-[15%] px-2 py-4">Donor</th>
-                  <th className="w-[20%] px-2 py-4">Actions</th>
+                  <th className="w-[13%] px-1.5 py-3">Recipient</th>
+                  <th className="w-[17%] px-1.5 py-3">Location</th>
+                  <th className="w-[8%] px-1.5 py-3">Blood</th>
+                  <th className="w-[15%] px-1.5 py-3">Date & Time</th>
+                  <th className="w-[10%] px-1.5 py-3">Status</th>
+                  <th className="w-[15%] px-1.5 py-3">Donor</th>
+                  <th className="w-[22%] px-1.5 py-3">Actions</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-gray-100">
                 {filteredRequests.map((request) => (
-                  <tr key={request._id} className="transition hover:bg-gray-50">
-                    <td className="min-w-0 break-words px-2 py-4 font-semibold text-gray-800">
+                  <tr
+                    key={request._id}
+                    className="transition hover:bg-gray-50"
+                  >
+                    <td className="break-words px-1.5 py-3 text-xs font-medium text-gray-800">
                       {request.recipientName}
                     </td>
 
-                    <td className="min-w-0 px-2 py-4 text-gray-600">
-                      <div className="flex min-w-0 items-start gap-1">
+                    <td className="px-1.5 py-3 text-xs text-gray-600">
+                      <div className="flex items-start gap-1">
                         <MapPin
-                          size={13}
+                          size={12}
                           className="mt-0.5 shrink-0 text-red-500"
                         />
-                        <span className="min-w-0 break-words leading-5">
+
+                        <span className="break-words leading-4">
                           {request.recipientDistrict},{" "}
                           {request.recipientUpazila}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-2 py-4">
-                      <span className="inline-block rounded-lg bg-red-50 px-2 py-1 font-bold text-red-600">
+                    <td className="px-1.5 py-3">
+                      <span className="inline-block rounded-md bg-red-50 px-1.5 py-1 text-xs font-bold text-red-600">
                         {request.bloodGroup}
                       </span>
                     </td>
 
-                    <td className="min-w-0 px-2 py-4 text-gray-600">
-                      <div className="flex min-w-0 items-start gap-1">
-                        <CalendarDays size={12} className="mt-0.5 shrink-0" />
-                        <span className="min-w-0 break-words">
+                    <td className="px-1.5 py-3 text-xs text-gray-600">
+                      <div className="flex items-start gap-1">
+                        <CalendarDays
+                          size={11}
+                          className="mt-0.5 shrink-0"
+                        />
+
+                        <span className="break-words">
                           {request.donationDate}
                         </span>
                       </div>
 
-                      <div className="mt-1 flex min-w-0 items-start gap-1 text-gray-500">
-                        <Clock size={12} className="mt-0.5 shrink-0" />
-                        <span className="min-w-0 break-words">
+                      <div className="mt-1 flex items-start gap-1 text-gray-500">
+                        <Clock
+                          size={11}
+                          className="mt-0.5 shrink-0"
+                        />
+
+                        <span className="break-words">
                           {request.donationTime}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-2 py-4">
+                    <td className="px-1.5 py-3">
                       <span
-                        className={`inline-block rounded-full px-2 py-1 text-[11px] font-semibold capitalize ${
+                        className={`inline-block rounded-full px-2 py-1 text-[10px] font-semibold capitalize ${
                           statusStyles[request.status] ||
                           "bg-gray-100 text-gray-600"
                         }`}
@@ -492,7 +565,7 @@ export default function MyDonationRequestsPage() {
                       </span>
                     </td>
 
-                    <td className="min-w-0 break-words px-2 py-4">
+                    <td className="break-words px-1.5 py-3 text-xs">
                       {request.status === "inprogress" &&
                       request.donorName &&
                       request.donorEmail ? (
@@ -500,16 +573,19 @@ export default function MyDonationRequestsPage() {
                           <p className="break-words font-medium text-gray-800">
                             {request.donorName}
                           </p>
-                          <p className="mt-1 break-all text-[11px] text-gray-500">
+
+                          <p className="mt-1 break-all text-[10px] text-gray-500">
                             {request.donorEmail}
                           </p>
                         </>
                       ) : (
-                        <span className="text-gray-400">Not available</span>
+                        <span className="text-gray-400">
+                          Not available
+                        </span>
                       )}
                     </td>
 
-                    <td className="px-2 py-4">
+                    <td className="px-1.5 py-3">
                       <ActionButtons request={request} />
                     </td>
                   </tr>
@@ -535,6 +611,7 @@ export default function MyDonationRequestsPage() {
                       <h3 className="break-words text-sm font-bold leading-6 text-gray-900">
                         {request.recipientName}
                       </h3>
+
                       <p className="mt-0.5 text-xs text-gray-500">
                         Recipient
                       </p>
@@ -554,6 +631,7 @@ export default function MyDonationRequestsPage() {
                 <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 text-sm">
                   <div className="min-w-0">
                     <p className="text-xs text-gray-400">Blood Group</p>
+
                     <p className="mt-1 font-bold text-red-600">
                       {request.bloodGroup}
                     </p>
@@ -561,11 +639,13 @@ export default function MyDonationRequestsPage() {
 
                   <div className="min-w-0">
                     <p className="text-xs text-gray-400">Location</p>
+
                     <p className="mt-1 flex min-w-0 items-start gap-1.5 break-words font-medium leading-5 text-gray-700">
                       <MapPin
                         size={14}
                         className="mt-0.5 shrink-0 text-red-500"
                       />
+
                       <span className="min-w-0 break-words">
                         {request.recipientDistrict},{" "}
                         {request.recipientUpazila}
@@ -575,11 +655,13 @@ export default function MyDonationRequestsPage() {
 
                   <div className="min-w-0">
                     <p className="text-xs text-gray-400">Donation Date</p>
+
                     <p className="mt-1 flex min-w-0 items-start gap-1.5 break-words font-medium leading-5 text-gray-700">
                       <CalendarDays
                         size={14}
                         className="mt-0.5 shrink-0"
                       />
+
                       <span className="min-w-0 break-words">
                         {request.donationDate}
                       </span>
@@ -588,8 +670,13 @@ export default function MyDonationRequestsPage() {
 
                   <div className="min-w-0">
                     <p className="text-xs text-gray-400">Donation Time</p>
+
                     <p className="mt-1 flex min-w-0 items-start gap-1.5 break-words font-medium leading-5 text-gray-700">
-                      <Clock size={14} className="mt-0.5 shrink-0" />
+                      <Clock
+                        size={14}
+                        className="mt-0.5 shrink-0"
+                      />
+
                       <span className="min-w-0 break-words">
                         {request.donationTime}
                       </span>
@@ -608,6 +695,7 @@ export default function MyDonationRequestsPage() {
                         <p className="break-words text-sm font-medium text-gray-800">
                           {request.donorName}
                         </p>
+
                         <p className="break-all text-xs text-gray-600">
                           {request.donorEmail}
                         </p>
@@ -624,6 +712,7 @@ export default function MyDonationRequestsPage() {
                   <p className="mb-3 text-xs font-semibold text-gray-500">
                     Manage Request
                   </p>
+
                   <ActionButtons request={request} />
                 </div>
               </div>
@@ -648,6 +737,7 @@ export default function MyDonationRequestsPage() {
                 <h2 className="text-xl font-bold text-gray-900">
                   Update Donation Request
                 </h2>
+
                 <p className="mt-1 text-sm text-gray-500">
                   Update your donation request information.
                 </p>
@@ -681,6 +771,7 @@ export default function MyDonationRequestsPage() {
                       <label className="mb-2 block text-sm font-semibold text-gray-700">
                         {label}
                       </label>
+
                       <input
                         type={type}
                         name={name}
@@ -696,6 +787,7 @@ export default function MyDonationRequestsPage() {
                     <label className="mb-2 block text-sm font-semibold text-gray-700">
                       Blood Group
                     </label>
+
                     <select
                       name="bloodGroup"
                       value={editForm.bloodGroup}
@@ -704,6 +796,7 @@ export default function MyDonationRequestsPage() {
                       className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
                     >
                       <option value="">Select Blood Group</option>
+
                       {[
                         "A+",
                         "A-",
@@ -726,6 +819,7 @@ export default function MyDonationRequestsPage() {
                   <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Request Message
                   </label>
+
                   <textarea
                     name="requestMessage"
                     value={editForm.requestMessage}
