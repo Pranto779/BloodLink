@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import {
   Users,
   Search,
@@ -27,7 +28,8 @@ type UserRole = "donor" | "volunteer" | "admin";
 type UserStatus = "active" | "blocked";
 
 interface IUser {
-  _id: string;
+  id: string;
+  _id?: string;
   name: string;
   email: string;
   image?: string;
@@ -57,7 +59,6 @@ const roleConfig = {
   },
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const ITEMS_PER_PAGE = 8;
 
 export default function AllUsersPage() {
@@ -66,8 +67,8 @@ export default function AllUsersPage() {
   const [error, setError] = useState(false);
 
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
 
+  const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterRole, setFilterRole] = useState("all");
 
@@ -79,57 +80,53 @@ export default function AllUsersPage() {
     "block" | "unblock" | null
   >(null);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
   // Fetch All Users
   const fetchUsers = useCallback(async () => {
     try {
-      if (!API_URL) {
-        throw new Error("API URL is not configured");
-      }
-
       const response = await fetch(`${API_URL}/users`, {
         method: "GET",
-        credentials: "include",
         cache: "no-store",
       });
 
+      const result = await response.json().catch(() => []);
+
       if (!response.ok) {
-        throw new Error("Failed to fetch users");
+        throw new Error(
+          result.message || result.error || "Failed to fetch users"
+        );
       }
 
-      const result = await response.json();
-
-      const userData = Array.isArray(result)
+      const userData: IUser[] = Array.isArray(result)
         ? result
         : result.users || result.data || [];
 
-      const normalizedUsers: IUser[] = userData.map(
-        (user: IUser) => ({
-          ...user,
-          status:
-            String(user.status || "active").toLowerCase().trim() ===
-            "blocked"
-              ? "blocked"
-              : "active",
-        })
-      );
+      const normalizedUsers: IUser[] = userData.map((user) => ({
+        ...user,
+        id: user.id || user._id || "",
+        status:
+          String(user.status || "active").toLowerCase().trim() === "blocked"
+            ? "blocked"
+            : "active",
+        role: user.role || "donor",
+      }));
 
       setUsers(normalizedUsers);
       setError(false);
-
-      return true;
     } catch (err) {
       console.error("Fetch Users Error:", err);
       setError(true);
       toast.error("Failed to load users");
-
-      return false;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [API_URL]);
 
   useEffect(() => {
-    void fetchUsers();
+    void (async () => {
+      await fetchUsers();
+    })();
   }, [fetchUsers]);
 
   // Retry
@@ -144,39 +141,36 @@ export default function AllUsersPage() {
     user: IUser,
     newRole: UserRole
   ) => {
-    if (user.role === newRole) return;
+    if (user.role === newRole || !user.id || updatingId) return;
 
     try {
-      if (!API_URL) {
-        throw new Error("API URL is not configured");
-      }
-
-      setUpdatingId(user._id);
-      setOpenMenu(null);
+      setUpdatingId(user.id);
 
       const response = await fetch(
-        `${API_URL}/users/${user._id}/role`,
+        `${API_URL}/users/${encodeURIComponent(user.id)}/role`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: "include",
           body: JSON.stringify({
             role: newRole,
           }),
         }
       );
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
-      if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Role update failed");
+      if (!response.ok) {
+        throw new Error(
+          result.message || result.error || "Role update failed"
+        );
       }
 
+      // Immediately update UI
       setUsers((prev) =>
         prev.map((item) =>
-          item._id === user._id
+          item.id === user.id
             ? { ...item, role: newRole }
             : item
         )
@@ -185,7 +179,12 @@ export default function AllUsersPage() {
       toast.success(`${user.name}'s role changed to ${newRole}`);
     } catch (err) {
       console.error("Role Update Error:", err);
-      toast.error("Failed to update user role");
+
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Failed to update user role"
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -203,7 +202,9 @@ export default function AllUsersPage() {
 
   // Update User Status
   const handleStatusChange = async () => {
-    if (!confirmUser || !confirmAction || updatingId) return;
+    if (!confirmUser || !confirmAction || updatingId || !confirmUser.id) {
+      return;
+    }
 
     const selectedUser = confirmUser;
 
@@ -211,36 +212,33 @@ export default function AllUsersPage() {
       confirmAction === "block" ? "blocked" : "active";
 
     try {
-      if (!API_URL) {
-        throw new Error("API URL is not configured");
-      }
-
-      setUpdatingId(selectedUser._id);
+      setUpdatingId(selectedUser.id);
 
       const response = await fetch(
-        `${API_URL}/users/${selectedUser._id}/status`,
+        `${API_URL}/users/${encodeURIComponent(selectedUser.id)}/status`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: "include",
           body: JSON.stringify({
             status: newStatus,
           }),
         }
       );
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
-      if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Status update failed");
+      if (!response.ok) {
+        throw new Error(
+          result.message || result.error || "Status update failed"
+        );
       }
 
       // Immediately update UI
       setUsers((prev) =>
         prev.map((item) =>
-          item._id === selectedUser._id
+          item.id === selectedUser.id
             ? { ...item, status: newStatus }
             : item
         )
@@ -249,15 +247,15 @@ export default function AllUsersPage() {
       setConfirmUser(null);
       setConfirmAction(null);
 
-      toast.success(
-        `${selectedUser.name} has been ${newStatus}`
-      );
-
-      // Fetch latest data from MongoDB
-      await fetchUsers();
+      toast.success(`${selectedUser.name} has been ${newStatus}`);
     } catch (err) {
       console.error("Status Update Error:", err);
-      toast.error("Failed to update user status");
+
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Failed to update user status"
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -265,19 +263,19 @@ export default function AllUsersPage() {
 
   // Search and Filter
   const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const searchValue = search.toLowerCase();
+    const searchValue = search.toLowerCase().trim();
 
-      const matchesSearch = [
-        user.name,
-        user.email,
-        user.phone,
-        user.bloodGroup,
-        user.district,
-        user.upazila,
-      ].some((value) =>
-        value?.toLowerCase().includes(searchValue)
-      );
+    return users.filter((user) => {
+      const matchesSearch =
+        !searchValue ||
+        [
+          user.name,
+          user.email,
+          user.phone,
+          user.bloodGroup,
+          user.district,
+          user.upazila,
+        ].some((value) => value?.toLowerCase().includes(searchValue));
 
       const status = user.status || "active";
 
@@ -296,14 +294,12 @@ export default function AllUsersPage() {
     filteredUsers.length / ITEMS_PER_PAGE
   );
 
-  const paginatedUsers = filteredUsers.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
+  const safePage = Math.min(currentPage, Math.max(totalPages, 1));
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, filterStatus, filterRole]);
+  const paginatedUsers = filteredUsers.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
 
   // Summary
   const activeUsers = users.filter(
@@ -372,41 +368,52 @@ export default function AllUsersPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+
+          {/* Total Users */}
           <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2">
             <Users size={17} className="text-red-500" />
+
             <div>
               <p className="text-[10px] text-gray-400">
                 TOTAL USERS
               </p>
+
               <p className="text-sm font-bold text-gray-800">
                 {users.length}
               </p>
             </div>
           </div>
 
+          {/* Active Users */}
           <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2">
             <CheckCircle size={17} className="text-green-600" />
+
             <div>
               <p className="text-[10px] text-green-600">
                 ACTIVE
               </p>
+
               <p className="text-sm font-bold text-green-700">
                 {activeUsers}
               </p>
             </div>
           </div>
 
+          {/* Blocked Users */}
           <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2">
             <ShieldAlert size={17} className="text-red-500" />
+
             <div>
               <p className="text-[10px] text-red-500">
                 BLOCKED
               </p>
+
               <p className="text-sm font-bold text-red-600">
                 {blockedUsers}
               </p>
             </div>
           </div>
+
         </div>
       </div>
 
@@ -414,6 +421,7 @@ export default function AllUsersPage() {
       <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
 
+          {/* Search */}
           <div className="relative flex-1">
             <Search
               size={16}
@@ -424,15 +432,23 @@ export default function AllUsersPage() {
               type="text"
               placeholder="Search name, email, phone or location..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-xs outline-none transition focus:border-red-400 focus:bg-white"
             />
           </div>
 
+          {/* Filters */}
           <div className="flex flex-wrap gap-2">
+
             <select
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
+              onChange={(e) => {
+                setFilterStatus(e.target.value);
+                setCurrentPage(1);
+              }}
               className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs outline-none focus:border-red-400"
             >
               <option value="all">All Status</option>
@@ -442,7 +458,10 @@ export default function AllUsersPage() {
 
             <select
               value={filterRole}
-              onChange={(e) => setFilterRole(e.target.value)}
+              onChange={(e) => {
+                setFilterRole(e.target.value);
+                setCurrentPage(1);
+              }}
               className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs outline-none focus:border-red-400"
             >
               <option value="all">All Roles</option>
@@ -450,6 +469,7 @@ export default function AllUsersPage() {
               <option value="volunteer">Volunteer</option>
               <option value="admin">Admin</option>
             </select>
+
           </div>
         </div>
       </div>
@@ -490,25 +510,30 @@ export default function AllUsersPage() {
           </div>
         ) : (
           <div className="space-y-2">
+
             {paginatedUsers.map((user) => {
-              const RoleIcon =
-                roleConfig[user.role]?.icon || User;
+              const RoleIcon = roleConfig[user.role]?.icon || User;
 
               const status = user.status || "active";
-              const isUpdating = updatingId === user._id;
+              const isUpdating = updatingId === user.id;
 
               return (
                 <div
-                  key={user._id}
+                  key={user.id || user.email}
                   className="group relative flex min-w-0 flex-col gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3 shadow-sm transition hover:border-red-200 hover:shadow-md sm:px-4 lg:flex-row lg:items-center lg:gap-4"
                 >
+
                   {/* User Information */}
                   <div className="flex min-w-0 flex-1 items-center gap-3">
+
                     <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-gray-100 bg-red-50">
                       {user.image || user.avatar ? (
-                        <img
-                          src={user.image || user.avatar}
+                        <Image
+                          src={user.image || user.avatar || ""}
                           alt={user.name || "User"}
+                          width={40}
+                          height={40}
+                          unoptimized
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -527,6 +552,7 @@ export default function AllUsersPage() {
                         {user.email}
                       </p>
                     </div>
+
                   </div>
 
                   {/* Location */}
@@ -561,8 +587,10 @@ export default function AllUsersPage() {
                     </span>
                   </div>
 
-                  {/* Role and Status */}
-                  <div className="flex flex-wrap items-center gap-2 lg:w-[190px] lg:shrink-0">
+                  {/* Role Update and Status */}
+                  <div className="flex flex-wrap items-center gap-2 lg:w-[230px] lg:shrink-0">
+
+                    {/* Role Badge */}
                     <span
                       className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold capitalize ${
                         roleConfig[user.role]?.style ||
@@ -573,6 +601,25 @@ export default function AllUsersPage() {
                       {user.role}
                     </span>
 
+                    {/* Role Update Dropdown */}
+                    <select
+                      value={user.role}
+                      disabled={isUpdating}
+                      onChange={(e) =>
+                        void handleRoleChange(
+                          user,
+                          e.target.value as UserRole
+                        )
+                      }
+                      aria-label={`Update role for ${user.name}`}
+                      className="max-w-[115px] rounded-md border border-gray-200 bg-white px-2 py-1.5 text-[10px] font-semibold text-gray-700 outline-none transition focus:border-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="donor">Donor</option>
+                      <option value="volunteer">Volunteer</option>
+                      <option value="admin">Admin</option>
+                    </select>
+
+                    {/* Status Badge */}
                     <span
                       className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold capitalize ${
                         status === "active"
@@ -587,12 +634,15 @@ export default function AllUsersPage() {
                             : "bg-red-500"
                         }`}
                       />
+
                       {status}
                     </span>
+
                   </div>
 
                   {/* Actions */}
                   <div className="relative flex items-center justify-end border-t border-gray-100 pt-2 lg:w-[55px] lg:shrink-0 lg:border-0 lg:pt-0">
+
                     {isUpdating ? (
                       <div className="flex h-9 w-9 items-center justify-center">
                         <Loader2
@@ -606,13 +656,11 @@ export default function AllUsersPage() {
                           type="button"
                           onClick={() =>
                             setOpenMenu(
-                              openMenu === user._id
-                                ? null
-                                : user._id
+                              openMenu === user.id ? null : user.id
                             )
                           }
                           className={`flex h-9 w-9 items-center justify-center rounded-lg border transition ${
-                            openMenu === user._id
+                            openMenu === user.id
                               ? "border-red-200 bg-red-50 text-red-600"
                               : "border-gray-200 bg-white text-gray-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                           }`}
@@ -621,7 +669,7 @@ export default function AllUsersPage() {
                           <MoreVertical size={18} />
                         </button>
 
-                        {openMenu === user._id && (
+                        {openMenu === user.id && (
                           <>
                             <button
                               type="button"
@@ -632,45 +680,11 @@ export default function AllUsersPage() {
 
                             <div className="absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl">
 
-                              {user.role === "donor" && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleRoleChange(
-                                      user,
-                                      "volunteer"
-                                    )
-                                  }
-                                  className="flex w-full items-center gap-2 rounded-lg !bg-blue-50 px-3 py-2.5 text-left text-xs font-semibold !text-blue-700 transition hover:!bg-blue-100"
-                                >
-                                  <HandHeart size={15} />
-                                  Make Volunteer
-                                </button>
-                              )}
-
-                              {user.role !== "admin" && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleRoleChange(user, "admin")
-                                  }
-                                  className="mt-1 flex w-full items-center gap-2 rounded-lg !bg-purple-50 px-3 py-2.5 text-left text-xs font-semibold !text-purple-700 transition hover:!bg-purple-100"
-                                >
-                                  <ShieldCheck size={15} />
-                                  Make Admin
-                                </button>
-                              )}
-
-                              <div className="my-1 border-t border-gray-100" />
-
                               {status === "active" ? (
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    handleStatusConfirm(
-                                      user,
-                                      "block"
-                                    )
+                                    handleStatusConfirm(user, "block")
                                   }
                                   className="flex w-full items-center gap-2 rounded-lg !bg-red-50 px-3 py-2.5 text-left text-xs font-semibold !text-red-700 transition hover:!bg-red-100"
                                 >
@@ -681,10 +695,7 @@ export default function AllUsersPage() {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    handleStatusConfirm(
-                                      user,
-                                      "unblock"
-                                    )
+                                    handleStatusConfirm(user, "unblock")
                                   }
                                   className="flex w-full items-center gap-2 rounded-lg !bg-green-50 px-3 py-2.5 text-left text-xs font-semibold !text-green-700 transition hover:!bg-green-100"
                                 >
@@ -692,15 +703,19 @@ export default function AllUsersPage() {
                                   Unblock User
                                 </button>
                               )}
+
                             </div>
                           </>
                         )}
                       </>
                     )}
+
                   </div>
+
                 </div>
               );
             })}
+
           </div>
         )}
       </div>
@@ -708,21 +723,23 @@ export default function AllUsersPage() {
       {/* Pagination */}
       {filteredUsers.length > 0 && (
         <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+
           <p className="text-xs text-gray-500">
             Showing{" "}
-            {(currentPage - 1) * ITEMS_PER_PAGE + 1} -{" "}
+            {(safePage - 1) * ITEMS_PER_PAGE + 1} -{" "}
             {Math.min(
-              currentPage * ITEMS_PER_PAGE,
+              safePage * ITEMS_PER_PAGE,
               filteredUsers.length
             )}{" "}
             of {filteredUsers.length} users
           </p>
 
           <div className="flex items-center gap-2">
+
             <button
-              disabled={currentPage === 1}
+              disabled={safePage === 1}
               onClick={() =>
-                setCurrentPage((prev) => prev - 1)
+                setCurrentPage(Math.max(safePage - 1, 1))
               }
               className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -731,19 +748,20 @@ export default function AllUsersPage() {
             </button>
 
             <span className="min-w-[65px] text-center text-xs font-semibold text-gray-700">
-              {currentPage} / {Math.max(totalPages, 1)}
+              {safePage} / {Math.max(totalPages, 1)}
             </span>
 
             <button
-              disabled={currentPage >= totalPages}
+              disabled={safePage >= totalPages}
               onClick={() =>
-                setCurrentPage((prev) => prev + 1)
+                setCurrentPage(safePage + 1)
               }
               className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight size={14} />
             </button>
+
           </div>
         </div>
       )}
@@ -751,6 +769,7 @@ export default function AllUsersPage() {
       {/* Block / Unblock Confirmation Modal */}
       {confirmUser && confirmAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
+
           <div className="w-full max-w-sm rounded-2xl !bg-white p-6 shadow-2xl">
 
             <div
@@ -783,6 +802,7 @@ export default function AllUsersPage() {
             </p>
 
             <div className="mt-6 flex w-full gap-3">
+
               <button
                 type="button"
                 onClick={() => {
@@ -817,14 +837,17 @@ export default function AllUsersPage() {
                     ) : (
                       <Unlock size={15} />
                     )}
+
                     Confirm
                   </>
                 )}
               </button>
+
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 }

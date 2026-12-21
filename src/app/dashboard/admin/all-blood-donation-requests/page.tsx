@@ -1,28 +1,32 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import {
-  Search,
-  Eye,
-  Pencil,
-  Trash2,
-  Droplet,
-  MapPin,
+  AlertCircle,
   CalendarDays,
-  Clock,
-  Hospital,
-  User,
-  Mail,
-  Loader2,
+  CheckCircle,
   ChevronLeft,
   ChevronRight,
-  X,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
+  Clock,
+  Droplet,
+  Eye,
   Filter,
+  Hospital,
+  Loader2,
+  Mail,
+  MapPin,
+  Pencil,
+  RefreshCw,
+  Search,
+  Trash2,
+  User,
+  X,
+  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+
+type DonationStatus = "pending" | "inprogress" | "done" | "canceled";
 
 interface IDonation {
   _id: string;
@@ -39,34 +43,60 @@ interface IDonation {
   donationDate?: string;
   donationTime?: string;
   requestMessage?: string;
-  status?: "pending" | "inprogress" | "done" | "canceled";
-  donorName?: string;
-  donorEmail?: string;
+  status?: DonationStatus;
+  donorName?: string | null;
+  donorEmail?: string | null;
   createdAt?: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const ITEMS_PER_PAGE = 5;
 
-const statuses = [
-  "all",
-  "pending",
-  "inprogress",
-  "done",
-  "canceled",
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const STATUS_FILTERS: Array<{
+  value: "all" | DonationStatus;
+  label: string;
+  icon: typeof Filter;
+}> = [
+  { value: "all", label: "All", icon: Filter },
+  { value: "pending", label: "Pending", icon: Clock },
+  { value: "inprogress", label: "In Progress", icon: Loader2 },
+  { value: "done", label: "Done", icon: CheckCircle },
+  { value: "canceled", label: "Canceled", icon: XCircle },
 ];
 
-const statusStyles: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-700",
-  inprogress: "bg-blue-100 text-blue-700",
-  done: "bg-green-100 text-green-700",
-  canceled: "bg-red-100 text-red-700",
+const statusStyles: Record<DonationStatus, string> = {
+  pending: "border-amber-200 bg-amber-50 text-amber-700",
+  inprogress: "border-blue-200 bg-blue-50 text-blue-700",
+  done: "border-green-200 bg-green-50 text-green-700",
+  canceled: "border-red-200 bg-red-50 text-red-700",
 };
 
-const initialForm = {
+const statusLabels: Record<DonationStatus, string> = {
+  pending: "Pending",
+  inprogress: "In Progress",
+  done: "Done",
+  canceled: "Canceled",
+};
+
+interface EditForm {
+  recipientName: string;
+  recipientDistrict: string;
+  recipientUpazila: string;
+  hospitalName: string;
+  fullAddress: string;
+  bloodGroup: string;
+  donationDate: string;
+  donationTime: string;
+  requestMessage: string;
+}
+
+const initialEditForm: EditForm = {
   recipientName: "",
   recipientDistrict: "",
   recipientUpazila: "",
-  recipientHospital: "",
+  hospitalName: "",
   fullAddress: "",
   bloodGroup: "",
   donationDate: "",
@@ -74,154 +104,302 @@ const initialForm = {
   requestMessage: "",
 };
 
+function normalizeStatus(value?: string | null): DonationStatus {
+  const v = String(value || "pending").toLowerCase().trim();
+  if (v === "in-progress" || v === "in_progress" || v === "inprogress") {
+    return "inprogress";
+  }
+  if (v === "completed") return "done";
+  if (v === "cancelled") return "canceled";
+  if (v === "done" || v === "canceled" || v === "pending") return v;
+  return "pending";
+}
+
+function extractList(payload: unknown): IDonation[] {
+  if (Array.isArray(payload)) return payload as IDonation[];
+  if (payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+    for (const key of ["donations", "requests", "data", "results"]) {
+      if (Array.isArray(record[key])) return record[key] as IDonation[];
+    }
+  }
+  return [];
+}
+
+function extractDonation(payload: unknown): IDonation | null {
+  if (payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+    if (record._id) return record as unknown as IDonation;
+    for (const key of ["donation", "request", "data", "details"]) {
+      const nested = record[key];
+      if (nested && typeof nested === "object" && (nested as Record<string, unknown>)._id) {
+        return nested as IDonation;
+      }
+    }
+  }
+  return null;
+}
+
+function getHospital(donation: IDonation) {
+  return donation.hospitalName || donation.recipientHospital || donation.hospital || "";
+}
+
+function getLocation(donation: IDonation) {
+  return [donation.recipientUpazila, donation.recipientDistrict]
+    .filter(Boolean)
+    .join(", ");
+}
+
+async function readErrorMessage(response: Response, fallback: string) {
+  try {
+    const data = (await response.json()) as { error?: string; message?: string };
+    return data.error || data.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function AllDonationRequestsPage() {
   const [donations, setDonations] = useState<IDonation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const [search, setSearch] = useState("");
-  const [activeStatus, setActiveStatus] = useState("all");
+  const [activeStatus, setActiveStatus] = useState<"all" | DonationStatus>("all");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
 
-  const [selectedDonation, setSelectedDonation] =
-    useState<IDonation | null>(null);
-
+  const [selectedDonation, setSelectedDonation] = useState<IDonation | null>(null);
   const [viewModal, setViewModal] = useState(false);
-  const [editModal, setEditModal] = useState(false);
-  const [deleteModal, setDeleteModal] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
 
-  const [formData, setFormData] = useState(initialForm);
+  const [editModal, setEditModal] = useState(false);
+  const [formData, setFormData] = useState<EditForm>(initialEditForm);
   const [saving, setSaving] = useState(false);
+
+  const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [updatingStatus, setUpdatingStatus] = useState<string | null>(
-    null
-  );
+
+  const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
 
   // Fetch all donations
-  const fetchDonations = async () => {
+  const fetchDonations = useCallback(async () => {
     try {
-      setLoading(true);
+      if (!API_URL) {
+        throw new Error("API URL is not configured");
+      }
 
-      const response = await fetch(`${API_URL}/donations`);
+      const response = await fetch(`${API_URL}/donations`, {
+        cache: "no-store",
+      });
 
       if (!response.ok) {
         throw new Error("Failed to fetch donation requests");
       }
 
       const data = await response.json();
-
-      setDonations(data);
-    } catch (error) {
-      console.error(error);
+      setDonations(extractList(data));
+      setError(false);
+    } catch (err) {
+      console.error("Fetch Donations Error:", err);
+      setError(true);
       toast.error("Failed to load donation requests");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchDonations();
-  }, []);
+    void (async () => {
+      await fetchDonations();
+    })();
+  }, [fetchDonations]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(false);
+    void fetchDonations();
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setCurrentPage(1);
+  };
+
+  const handleFilterChange = (value: "all" | DonationStatus) => {
+    setActiveStatus(value);
+    setCurrentPage(1);
+  };
 
   // Search and filter
   const filteredDonations = useMemo(() => {
-    return donations.filter((donation) => {
-      const searchText = search.toLowerCase();
+    const searchText = search.toLowerCase().trim();
 
-      const matchesSearch = [
-        donation.recipientName,
-        donation.requesterName,
-        donation.requesterEmail,
-        donation.recipientDistrict,
-        donation.recipientUpazila,
-        donation.bloodGroup,
-      ].some((value) => value?.toLowerCase().includes(searchText));
+    return donations.filter((donation) => {
+      const matchesSearch =
+        !searchText ||
+        [
+          donation.recipientName,
+          donation.requesterName,
+          donation.requesterEmail,
+          donation.recipientDistrict,
+          donation.recipientUpazila,
+          donation.bloodGroup,
+          getHospital(donation),
+          donation.donorName,
+          donation.donorEmail,
+        ].some((value) => value?.toLowerCase().includes(searchText));
 
       const matchesStatus =
         activeStatus === "all" ||
-        donation.status === activeStatus;
+        normalizeStatus(donation.status) === activeStatus;
 
       return matchesSearch && matchesStatus;
     });
   }, [donations, search, activeStatus]);
 
   // Pagination
-  const totalPages = Math.ceil(
-    filteredDonations.length / itemsPerPage
-  );
+  const totalPages = Math.ceil(filteredDonations.length / ITEMS_PER_PAGE);
+  const safePage = Math.min(currentPage, Math.max(totalPages, 1));
 
   const paginatedDonations = filteredDonations.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
   );
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, activeStatus]);
+  // Counts
+  const counts = useMemo(() => {
+    const result: Record<"all" | DonationStatus, number> = {
+      all: donations.length,
+      pending: 0,
+      inprogress: 0,
+      done: 0,
+      canceled: 0,
+    };
+    for (const donation of donations) {
+      result[normalizeStatus(donation.status)] += 1;
+    }
+    return result;
+  }, [donations]);
 
-  // Open view modal
-  const handleView = (donation: IDonation) => {
+  // Open view modal and fetch details
+  const handleView = async (donation: IDonation) => {
     setSelectedDonation(donation);
     setViewModal(true);
+    setDetailLoading(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/donation-details/${encodeURIComponent(donation._id)}`,
+        { cache: "no-store" }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch donation details");
+      }
+
+      const data = await response.json();
+      const details = extractDonation(data);
+      if (details) setSelectedDonation(details);
+    } catch (err) {
+      console.error("Fetch Donation Details Error:", err);
+      toast.error("Could not load full details. Showing available information.");
+    } finally {
+      setDetailLoading(false);
+    }
   };
 
   // Open edit modal
   const handleEdit = (donation: IDonation) => {
     setSelectedDonation(donation);
-
     setFormData({
       recipientName: donation.recipientName || "",
       recipientDistrict: donation.recipientDistrict || "",
       recipientUpazila: donation.recipientUpazila || "",
-      recipientHospital:
-        donation.recipientHospital ||
-        donation.hospitalName ||
-        donation.hospital ||
-        "",
+      hospitalName: getHospital(donation),
       fullAddress: donation.fullAddress || "",
       bloodGroup: donation.bloodGroup || "",
       donationDate: donation.donationDate || "",
       donationTime: donation.donationTime || "",
       requestMessage: donation.requestMessage || "",
     });
-
     setEditModal(true);
   };
 
   // Update donation
   const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!selectedDonation || saving) return;
 
-    if (!selectedDonation) return;
+    const required: Array<[keyof EditForm, string]> = [
+      ["recipientName", "Recipient name"],
+      ["recipientDistrict", "District"],
+      ["recipientUpazila", "Upazila"],
+      ["hospitalName", "Hospital"],
+      ["fullAddress", "Full address"],
+      ["bloodGroup", "Blood group"],
+      ["donationDate", "Donation date"],
+      ["donationTime", "Donation time"],
+    ];
+
+    for (const [field, label] of required) {
+      if (!formData[field].trim()) {
+        toast.error(`${label} is required`);
+        return;
+      }
+    }
 
     try {
       setSaving(true);
 
+      const payload = {
+        recipientName: formData.recipientName.trim(),
+        recipientDistrict: formData.recipientDistrict.trim(),
+        recipientUpazila: formData.recipientUpazila.trim(),
+        hospitalName: formData.hospitalName.trim(),
+        recipientHospital: formData.hospitalName.trim(),
+        fullAddress: formData.fullAddress.trim(),
+        bloodGroup: formData.bloodGroup,
+        donationDate: formData.donationDate,
+        donationTime: formData.donationTime,
+        requestMessage: formData.requestMessage.trim(),
+      };
+
       const response = await fetch(
-        `${API_URL}/donations/update/${selectedDonation._id}`,
+        `${API_URL}/donations/update/${encodeURIComponent(selectedDonation._id)}`,
         {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update donation");
+        const message = await readErrorMessage(response, "Failed to update donation");
+        throw new Error(message);
       }
 
-      toast.success("Donation request updated successfully");
+      let updated = extractDonation(await response.json().catch(() => null));
 
+      if (!updated) {
+        updated = {
+          ...selectedDonation,
+          ...payload,
+        };
+      }
+
+      setDonations((prev) =>
+        prev.map((item) =>
+          item._id === selectedDonation._id ? { ...item, ...updated } : item
+        )
+      );
+
+      toast.success("Donation request updated successfully");
       setEditModal(false);
       setSelectedDonation(null);
-
-      fetchDonations();
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to update donation request");
+    } catch (err) {
+      console.error("Update Donation Error:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to update donation request");
     } finally {
       setSaving(false);
     }
@@ -235,703 +413,915 @@ export default function AllDonationRequestsPage() {
 
   // Delete donation
   const handleDelete = async () => {
-    if (!selectedDonation) return;
+    if (!selectedDonation || deleting) return;
 
     try {
       setDeleting(true);
 
       const response = await fetch(
-        `${API_URL}/donations/delete/${selectedDonation._id}`,
-        {
-          method: "DELETE",
-        }
+        `${API_URL}/donations/delete/${encodeURIComponent(selectedDonation._id)}`,
+        { method: "DELETE" }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete donation");
+        const message = await readErrorMessage(response, "Failed to delete donation");
+        throw new Error(message);
       }
 
-      toast.success("Donation request deleted successfully");
+      setDonations((prev) =>
+        prev.filter((item) => item._id !== selectedDonation._id)
+      );
 
+      toast.success("Donation request deleted successfully");
       setDeleteModal(false);
       setSelectedDonation(null);
-
-      fetchDonations();
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to delete donation request");
+    } catch (err) {
+      console.error("Delete Donation Error:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to delete donation request");
     } finally {
       setDeleting(false);
     }
   };
 
   // Update status
-  const handleStatusUpdate = async (
-    donation: IDonation,
-    status: string
-  ) => {
-    if (!donation._id || donation.status === status) return;
+  const handleStatusUpdate = async (donation: IDonation, status: DonationStatus) => {
+    if (!donation._id || normalizeStatus(donation.status) === status) return;
 
     try {
       setUpdatingStatus(donation._id);
 
       const response = await fetch(
-        `${API_URL}/donations/${donation._id}/status`,
+        `${API_URL}/donations/${encodeURIComponent(donation._id)}/status`,
         {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            status,
-          }),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
         }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update status");
+        const message = await readErrorMessage(response, "Failed to update status");
+        throw new Error(message);
       }
 
-      toast.success("Donation status updated");
+      setDonations((prev) =>
+        prev.map((item) =>
+          item._id === donation._id ? { ...item, status } : item
+        )
+      );
 
-      fetchDonations();
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to update donation status");
+      toast.success(`Status updated to ${statusLabels[status]}`);
+    } catch (err) {
+      console.error("Update Status Error:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to update donation status");
     } finally {
       setUpdatingStatus(null);
     }
   };
 
-  const getHospital = (donation: IDonation) =>
-    donation.recipientHospital ||
-    donation.hospitalName ||
-    donation.hospital ||
-    "Not provided";
+  // Loading
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+        <p className="text-sm text-gray-500">Loading donation requests...</p>
+      </div>
+    );
+  }
 
-  const getLocation = (donation: IDonation) =>
-    [
-      donation.recipientUpazila,
-      donation.recipientDistrict,
-    ]
-      .filter(Boolean)
-      .join(", ") || "Not provided";
-
-  const getStatus = (status?: string) =>
-    status || "pending";
+  // Error
+  if (error) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <AlertCircle className="h-9 w-9 text-red-500" />
+        <div>
+          <h2 className="font-bold text-gray-800">Failed to Load Donation Requests</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Please check your API connection and try again.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleRetry}
+          className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+        >
+          <RefreshCw size={15} />
+          Try Again
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-base-200/40 p-4 md:p-6">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="w-full min-w-0 space-y-5 pb-8">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-red-500">
+            <Droplet size={17} />
+            Donation Management
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            All Blood Donation Requests
+          </h1>
+          <p className="mt-1 text-xs text-gray-500">
+            Review, update and manage every blood donation request.
+          </p>
+        </div>
 
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-base-content md:text-3xl">
-              All Donation Requests
-            </h1>
-
-            <p className="mt-1 text-sm text-base-content/60">
-              Manage all blood donation requests
-            </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2">
+            <Droplet size={17} className="text-red-500" />
+            <div>
+              <p className="text-[10px] text-gray-400">TOTAL REQUESTS</p>
+              <p className="text-sm font-bold text-gray-800">{counts.all}</p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-4 py-3">
-            <Droplet className="h-5 w-5 text-red-500" />
-
+          <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+            <Clock size={17} className="text-amber-600" />
             <div>
-              <p className="text-xs text-base-content/60">
-                Total Requests
-              </p>
+              <p className="text-[10px] text-amber-600">PENDING</p>
+              <p className="text-sm font-bold text-amber-700">{counts.pending}</p>
+            </div>
+          </div>
 
-              <p className="font-bold">
-                {donations.length}
-              </p>
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2">
+            <Loader2 size={17} className="text-blue-600" />
+            <div>
+              <p className="text-[10px] text-blue-600">IN PROGRESS</p>
+              <p className="text-sm font-bold text-blue-700">{counts.inprogress}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2">
+            <CheckCircle size={17} className="text-green-600" />
+            <div>
+              <p className="text-[10px] text-green-600">DONE</p>
+              <p className="text-sm font-bold text-green-700">{counts.done}</p>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Search */}
-        <div className="rounded-xl border border-base-300 bg-base-100 p-4">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-
-            <div className="relative w-full lg:max-w-md">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/40" />
-
+      {/* Search & Filters */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-md">
+              <Search
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+              />
               <input
                 type="text"
-                placeholder="Search name, email, district..."
+                placeholder="Search recipient, requester, email, location..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="input input-bordered w-full pl-10"
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-10 text-xs outline-none transition focus:border-red-400 focus:bg-white focus:ring-2 focus:ring-red-100"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-200 hover:text-gray-600"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Filter className="h-4 w-4 text-base-content/50" />
-
-              {statuses.map((status) => (
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-medium text-gray-400">
+                {filteredDonations.length} of {donations.length} requests
+              </span>
+              {(search || activeStatus !== "all") && (
                 <button
-                  key={status}
-                  onClick={() => setActiveStatus(status)}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold capitalize transition ${
-                    activeStatus === status
-                      ? "bg-red-600 text-white"
-                      : "bg-base-200 text-base-content/70 hover:bg-base-300"
-                  }`}
+                  type="button"
+                  onClick={() => {
+                    handleSearchChange("");
+                    handleFilterChange("all");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                 >
-                  {status}
+                  <X size={12} />
+                  Clear filters
                 </button>
-              ))}
+              )}
             </div>
           </div>
+
+          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-gray-100/80 p-1">
+            {STATUS_FILTERS.map((status) => {
+              const Icon = status.icon;
+              const active = activeStatus === status.value;
+              return (
+                <button
+                  key={status.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleFilterChange(status.value)}
+                  className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    active
+                      ? "bg-white text-red-600 shadow-sm ring-1 ring-black/5"
+                      : "text-gray-500 hover:bg-white/60 hover:text-gray-800"
+                  }`}
+                >
+                  <Icon size={14} className="shrink-0" />
+                  {status.label}
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                      active
+                        ? "bg-red-50 text-red-600"
+                        : "bg-white/80 text-gray-500"
+                    }`}
+                  >
+                    {counts[status.value]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </div>
 
-        {/* Donation List */}
-        <div className="space-y-3">
+      {/* List heading */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-sm font-bold text-gray-800">Donation Requests</h2>
+          <p className="mt-0.5 text-[11px] text-gray-400">
+            Manage all requests from one place
+          </p>
+        </div>
+        <span className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600">
+          {filteredDonations.length} requests found
+        </span>
+      </div>
 
-          {loading ? (
-            <div className="flex justify-center rounded-xl bg-base-100 p-16">
-              <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+      {/* Empty State */}
+      {paginatedDonations.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-gray-300 bg-white py-16 text-center">
+          <Droplet className="mx-auto mb-3 h-10 w-10 text-red-300" />
+          <h3 className="text-sm font-semibold text-gray-700">
+            No donation requests found
+          </h3>
+          <p className="mt-1 text-xs text-gray-400">
+            Try changing your search or filter.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Desktop Table */}
+          <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm lg:block">
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-xs">
+                <thead className="bg-gray-50 text-gray-600">
+                  <tr>
+                    <th className="px-4 py-3.5 font-semibold">Recipient / Requester</th>
+                    <th className="px-4 py-3.5 font-semibold">Location</th>
+                    <th className="px-4 py-3.5 font-semibold">Blood</th>
+                    <th className="px-4 py-3.5 font-semibold">Schedule</th>
+                    <th className="px-4 py-3.5 font-semibold">Status</th>
+                    <th className="px-4 py-3.5 font-semibold">Donor</th>
+                    <th className="px-4 py-3.5 font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {paginatedDonations.map((donation) => {
+                    const status = normalizeStatus(donation.status);
+                    const busy = updatingStatus === donation._id;
+
+                    return (
+                      <tr key={donation._id} className="align-top transition hover:bg-gray-50/60">
+                        <td className="px-4 py-4">
+                          <p className="font-semibold text-gray-900">
+                            {donation.recipientName || "N/A"}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-gray-500">
+                            {donation.requesterName || "N/A"}
+                          </p>
+                          {donation.requesterEmail && (
+                            <p className="break-all text-[11px] text-gray-400">
+                              {donation.requesterEmail}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-4 text-gray-600">
+                          <p className="flex items-start gap-1.5">
+                            <MapPin size={13} className="mt-0.5 shrink-0 text-red-500" />
+                            <span className="break-words">
+                              {getLocation(donation) || "Not provided"}
+                            </span>
+                          </p>
+                          <p className="mt-1 break-words text-[11px] text-gray-400">
+                            {getHospital(donation) || "Hospital not provided"}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="inline-flex rounded-md border border-red-100 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600">
+                            {donation.bloodGroup || "N/A"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 text-gray-600">
+                          <p className="flex items-center gap-1.5">
+                            <CalendarDays size={12} className="text-gray-400" />
+                            {donation.donationDate || "N/A"}
+                          </p>
+                          <p className="mt-1 flex items-center gap-1.5 text-gray-500">
+                            <Clock size={12} className="text-gray-400" />
+                            {donation.donationTime || "N/A"}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex flex-col gap-1.5">
+                            <select
+                              value={status}
+                              disabled={busy}
+                              onChange={(e) =>
+                                void handleStatusUpdate(
+                                  donation,
+                                  e.target.value as DonationStatus
+                                )
+                              }
+                              className={`w-32 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold capitalize outline-none transition disabled:opacity-60 ${statusStyles[status]}`}
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="inprogress">In Progress</option>
+                              <option value="done">Done</option>
+                              <option value="canceled">Canceled</option>
+                            </select>
+                            {busy && (
+                              <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                                <Loader2 size={11} className="animate-spin" />
+                                Updating...
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 text-gray-600">
+                          {donation.donorName || donation.donorEmail ? (
+                            <>
+                              <p className="font-medium text-gray-800">
+                                {donation.donorName || "N/A"}
+                              </p>
+                              <p className="break-all text-[11px] text-gray-400">
+                                {donation.donorEmail || "N/A"}
+                              </p>
+                            </>
+                          ) : (
+                            <span className="text-[11px] text-gray-400">
+                              Not assigned
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleView(donation)}
+                              title="View details"
+                              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                            >
+                              <Eye size={13} />
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(donation)}
+                              title="Edit request"
+                              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+                            >
+                              <Pencil size={13} />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(donation)}
+                              title="Delete request"
+                              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 size={13} />
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          ) : paginatedDonations.length === 0 ? (
-            <div className="rounded-xl border border-base-300 bg-base-100 py-16 text-center">
-              <Droplet className="mx-auto mb-3 h-10 w-10 text-base-content/20" />
+          </div>
 
-              <h3 className="font-semibold">
-                No donation requests found
-              </h3>
+          {/* Mobile Cards */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+            {paginatedDonations.map((donation) => {
+              const status = normalizeStatus(donation.status);
+              const busy = updatingStatus === donation._id;
 
-              <p className="mt-1 text-sm text-base-content/50">
-                Try changing your search or filter.
-              </p>
-            </div>
-          ) : (
-            paginatedDonations.map((donation) => (
-              <div
-                key={donation._id}
-                className="rounded-xl border border-base-300 bg-base-100 p-4 transition hover:border-red-300"
-              >
-                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-
-                  {/* Information */}
-                  <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
-                    <div>
-                      <p className="mb-1 text-xs text-base-content/50">
-                        Recipient
-                      </p>
-
-                      <p className="font-semibold">
+              return (
+                <div
+                  key={donation._id}
+                  className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-sm font-bold text-gray-900">
                         {donation.recipientName || "N/A"}
-                      </p>
-
-                      <p className="text-xs text-base-content/50">
+                      </h3>
+                      <p className="mt-0.5 break-words text-[11px] text-gray-500">
                         Requester: {donation.requesterName || "N/A"}
                       </p>
-                    </div>
-
-                    <div>
-                      <p className="mb-1 text-xs text-base-content/50">
-                        Location
-                      </p>
-
-                      <p className="flex items-center gap-1 text-sm">
-                        <MapPin className="h-3.5 w-3.5 text-red-500" />
-                        {getLocation(donation)}
-                      </p>
-
-                      <p className="mt-1 text-xs text-base-content/50">
-                        {getHospital(donation)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="mb-1 text-xs text-base-content/50">
-                        Blood & Schedule
-                      </p>
-
-                      <p className="flex items-center gap-2 font-semibold">
-                        <span className="rounded-md bg-red-100 px-2 py-1 text-xs text-red-600">
-                          {donation.bloodGroup || "N/A"}
-                        </span>
-                      </p>
-
-                      <p className="mt-1 text-xs text-base-content/60">
-                        {donation.donationDate || "N/A"} ·{" "}
-                        {donation.donationTime || "N/A"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="mb-1 text-xs text-base-content/50">
-                        Status
-                      </p>
-
-                      <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                          statusStyles[getStatus(donation.status)] ||
-                          "bg-base-200 text-base-content"
-                        }`}
-                      >
-                        {getStatus(donation.status)}
-                      </span>
-
-                      {donation.status === "inprogress" && (
-                        <p className="mt-1 text-xs text-base-content/60">
-                          Donor: {donation.donorName || "N/A"}
+                      {donation.requesterEmail && (
+                        <p className="break-all text-[11px] text-gray-400">
+                          {donation.requesterEmail}
                         </p>
                       )}
                     </div>
+                    <span className="shrink-0 rounded-md border border-red-100 bg-red-50 px-2 py-1 text-xs font-bold text-red-600">
+                      {donation.bloodGroup || "N/A"}
+                    </span>
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex flex-wrap items-center gap-2 border-t border-base-200 pt-3 xl:border-0 xl:pt-0">
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                        Location
+                      </p>
+                      <p className="mt-1 flex items-start gap-1 break-words text-gray-700">
+                        <MapPin size={12} className="mt-0.5 shrink-0 text-red-500" />
+                        <span>{getLocation(donation) || "Not provided"}</span>
+                      </p>
+                      <p className="mt-1 break-words text-[11px] text-gray-400">
+                        {getHospital(donation) || "Hospital not provided"}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                        Schedule
+                      </p>
+                      <p className="mt-1 flex items-center gap-1 text-gray-700">
+                        <CalendarDays size={12} className="text-gray-400" />
+                        {donation.donationDate || "N/A"}
+                      </p>
+                      <p className="mt-1 flex items-center gap-1 text-gray-500">
+                        <Clock size={12} className="text-gray-400" />
+                        {donation.donationTime || "N/A"}
+                      </p>
+                    </div>
+                  </div>
 
-                    <button
-                      onClick={() => handleView(donation)}
-                      className="btn btn-sm btn-outline"
-                      title="View Details"
-                    >
-                      <Eye className="h-4 w-4" />
-                      View
-                    </button>
-
-                    <button
-                      onClick={() => handleEdit(donation)}
-                      className="btn btn-sm btn-outline btn-info"
-                      title="Edit Donation"
-                    >
-                      <Pencil className="h-4 w-4" />
-                      Edit
-                    </button>
-
-                    <button
-                      onClick={() => handleDeleteClick(donation)}
-                      className="btn btn-sm btn-outline btn-error"
-                      title="Delete Donation"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      Delete
-                    </button>
-
-                    <select
-                      value={getStatus(donation.status)}
-                      disabled={updatingStatus === donation._id}
-                      onChange={(e) =>
-                        handleStatusUpdate(donation, e.target.value)
-                      }
-                      className="select select-bordered select-sm w-32 capitalize"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="inprogress">Inprogress</option>
-                      <option value="done">Done</option>
-                      <option value="canceled">Canceled</option>
-                    </select>
-
-                    {updatingStatus === donation._id && (
-                      <Loader2 className="h-4 w-4 animate-spin text-red-500" />
+                  <div className="mt-4">
+                    <p className="mb-1.5 text-[10px] uppercase tracking-wide text-gray-400">
+                      Status
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={status}
+                        disabled={busy}
+                        onChange={(e) =>
+                          void handleStatusUpdate(
+                            donation,
+                            e.target.value as DonationStatus
+                          )
+                        }
+                        className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold capitalize outline-none disabled:opacity-60 ${statusStyles[status]}`}
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="inprogress">In Progress</option>
+                        <option value="done">Done</option>
+                        <option value="canceled">Canceled</option>
+                      </select>
+                      {busy && (
+                        <Loader2 size={15} className="animate-spin text-red-500" />
+                      )}
+                    </div>
+                    {(donation.donorName || donation.donorEmail) && (
+                      <p className="mt-2 break-words text-[11px] text-gray-500">
+                        Donor: {donation.donorName || "N/A"}
+                        {donation.donorEmail ? ` (${donation.donorEmail})` : ""}
+                      </p>
                     )}
                   </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => void handleView(donation)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <Eye size={14} />
+                      View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(donation)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+                    >
+                      <Pencil size={14} />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteClick(donation)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 size={14} />
+                      Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Pagination */}
-        {!loading && filteredDonations.length > 0 && (
-          <div className="flex flex-col gap-3 rounded-xl border border-base-300 bg-base-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-
-            <p className="text-sm text-base-content/60">
-              Showing{" "}
-              {(currentPage - 1) * itemsPerPage + 1}-
-              {Math.min(
-                currentPage * itemsPerPage,
-                filteredDonations.length
-              )}{" "}
-              of {filteredDonations.length} requests
-            </p>
-
-            <div className="flex items-center gap-2">
-              <button
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-                className="btn btn-sm btn-outline"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Previous
-              </button>
-
-              <span className="text-sm font-semibold">
-                {currentPage} / {Math.max(totalPages, 1)}
-              </span>
-
-              <button
-                disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-                className="btn btn-sm btn-outline"
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+              );
+            })}
           </div>
-        )}
-      </div>
+        </>
+      )}
+
+      {/* Pagination */}
+      {filteredDonations.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-gray-500">
+            Showing {(safePage - 1) * ITEMS_PER_PAGE + 1} -{" "}
+            {Math.min(safePage * ITEMS_PER_PAGE, filteredDonations.length)} of{" "}
+            {filteredDonations.length} requests
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage === 1}
+              onClick={() => setCurrentPage(Math.max(safePage - 1, 1))}
+              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft size={14} />
+              Previous
+            </button>
+
+            <span className="min-w-[65px] text-center text-xs font-semibold text-gray-700">
+              {safePage} / {Math.max(totalPages, 1)}
+            </span>
+
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage(safePage + 1)}
+              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* View Details Modal */}
       {viewModal && selectedDonation && (
-        <div className="modal modal-open">
-          <div className="modal-box max-w-2xl">
-            <div className="mb-5 flex items-center justify-between">
-              <h3 className="text-xl font-bold">
-                Donation Details
-              </h3>
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Donation Details</h2>
+                <p className="mt-0.5 text-xs text-gray-400">
+                  Request ID: {selectedDonation._id}
+                </p>
+              </div>
               <button
+                type="button"
                 onClick={() => setViewModal(false)}
-                className="btn btn-sm btn-circle btn-ghost"
+                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600"
+                aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X size={20} />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="max-h-[70vh] space-y-5 overflow-y-auto p-6">
+              {detailLoading && (
+                <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-4 py-3 text-xs text-gray-500">
+                  <Loader2 size={14} className="animate-spin text-red-500" />
+                  Loading latest details...
+                </div>
+              )}
 
-              <DetailItem
-                icon={<User />}
-                label="Recipient Name"
-                value={selectedDonation.recipientName}
-              />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <DetailItem
+                  icon={<User />}
+                  label="Recipient Name"
+                  value={selectedDonation.recipientName}
+                />
+                <DetailItem
+                  icon={<Droplet />}
+                  label="Blood Group"
+                  value={selectedDonation.bloodGroup}
+                />
+                <DetailItem
+                  icon={<MapPin />}
+                  label="District"
+                  value={selectedDonation.recipientDistrict}
+                />
+                <DetailItem
+                  icon={<MapPin />}
+                  label="Upazila"
+                  value={selectedDonation.recipientUpazila}
+                />
+                <DetailItem
+                  icon={<Hospital />}
+                  label="Hospital"
+                  value={getHospital(selectedDonation)}
+                />
+                <DetailItem
+                  icon={<CalendarDays />}
+                  label="Donation Date"
+                  value={selectedDonation.donationDate}
+                />
+                <DetailItem
+                  icon={<Clock />}
+                  label="Donation Time"
+                  value={selectedDonation.donationTime}
+                />
+                <DetailItem
+                  icon={<User />}
+                  label="Requester"
+                  value={selectedDonation.requesterName}
+                />
+                <DetailItem
+                  icon={<Mail />}
+                  label="Requester Email"
+                  value={selectedDonation.requesterEmail}
+                />
+                <DetailItem
+                  icon={<User />}
+                  label="Donor Name"
+                  value={selectedDonation.donorName || undefined}
+                />
+                <DetailItem
+                  icon={<Mail />}
+                  label="Donor Email"
+                  value={selectedDonation.donorEmail || undefined}
+                />
+                <DetailItem
+                  icon={<AlertCircle />}
+                  label="Status"
+                  value={statusLabels[normalizeStatus(selectedDonation.status)]}
+                />
+                <div className="sm:col-span-2">
+                  <DetailItem
+                    icon={<MapPin />}
+                    label="Full Address"
+                    value={selectedDonation.fullAddress}
+                  />
+                </div>
+              </div>
 
-              <DetailItem
-                icon={<Droplet />}
-                label="Blood Group"
-                value={selectedDonation.bloodGroup}
-              />
-
-              <DetailItem
-                icon={<MapPin />}
-                label="District"
-                value={selectedDonation.recipientDistrict}
-              />
-
-              <DetailItem
-                icon={<MapPin />}
-                label="Upazila"
-                value={selectedDonation.recipientUpazila}
-              />
-
-              <DetailItem
-                icon={<Hospital />}
-                label="Hospital"
-                value={getHospital(selectedDonation)}
-              />
-
-              <DetailItem
-                icon={<MapPin />}
-                label="Full Address"
-                value={selectedDonation.fullAddress}
-              />
-
-              <DetailItem
-                icon={<CalendarDays />}
-                label="Donation Date"
-                value={selectedDonation.donationDate}
-              />
-
-              <DetailItem
-                icon={<Clock />}
-                label="Donation Time"
-                value={selectedDonation.donationTime}
-              />
-
-              <DetailItem
-                icon={<User />}
-                label="Requester"
-                value={selectedDonation.requesterName}
-              />
-
-              <DetailItem
-                icon={<Mail />}
-                label="Requester Email"
-                value={selectedDonation.requesterEmail}
-              />
-
-              <DetailItem
-                icon={<User />}
-                label="Donor Name"
-                value={selectedDonation.donorName}
-              />
-
-              <DetailItem
-                icon={<Mail />}
-                label="Donor Email"
-                value={selectedDonation.donorEmail}
-              />
+              <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                  Request Message
+                </p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
+                  {selectedDonation.requestMessage || "No message provided"}
+                </p>
+              </div>
             </div>
 
-            <div className="mt-4 rounded-lg bg-base-200 p-4">
-              <p className="mb-2 text-xs font-semibold text-base-content/50">
-                REQUEST MESSAGE
-              </p>
-
-              <p className="text-sm">
-                {selectedDonation.requestMessage || "No message provided"}
-              </p>
-            </div>
-
-            <div className="mt-5 flex justify-end">
+            <div className="flex justify-end border-t border-gray-100 bg-gray-50 px-6 py-4">
               <button
+                type="button"
                 onClick={() => setViewModal(false)}
-                className="btn btn-error text-white"
+                className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 Close
               </button>
             </div>
           </div>
-
-          <div
-            className="modal-backdrop"
-            onClick={() => setViewModal(false)}
-          />
         </div>
       )}
 
       {/* Edit Modal */}
       {editModal && selectedDonation && (
-        <div className="modal modal-open">
-          <div className="modal-box max-w-2xl">
-            <div className="mb-5 flex items-center justify-between">
-              <h3 className="text-xl font-bold">
-                Edit Donation Request
-              </h3>
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Update Donation Request
+                </h2>
+                <p className="mt-0.5 text-xs text-gray-400">
+                  Edit the information for this request.
+                </p>
+              </div>
               <button
+                type="button"
                 onClick={() => setEditModal(false)}
-                className="btn btn-sm btn-circle btn-ghost"
+                disabled={saving}
+                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600 disabled:opacity-50"
+                aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleUpdate} className="space-y-4">
+            <form onSubmit={handleUpdate}>
+              <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormInput
+                    label="Recipient Name"
+                    value={formData.recipientName}
+                    onChange={(value) =>
+                      setFormData({ ...formData, recipientName: value })
+                    }
+                  />
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      Blood Group
+                    </label>
+                    <select
+                      value={formData.bloodGroup}
+                      onChange={(e) =>
+                        setFormData({ ...formData, bloodGroup: e.target.value })
+                      }
+                      required
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                    >
+                      <option value="">Select Blood Group</option>
+                      {BLOOD_GROUPS.map((group) => (
+                        <option key={group} value={group}>
+                          {group}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <FormInput
+                    label="District"
+                    value={formData.recipientDistrict}
+                    onChange={(value) =>
+                      setFormData({ ...formData, recipientDistrict: value })
+                    }
+                  />
+                  <FormInput
+                    label="Upazila"
+                    value={formData.recipientUpazila}
+                    onChange={(value) =>
+                      setFormData({ ...formData, recipientUpazila: value })
+                    }
+                  />
+                  <FormInput
+                    label="Hospital Name"
+                    value={formData.hospitalName}
+                    onChange={(value) =>
+                      setFormData({ ...formData, hospitalName: value })
+                    }
+                  />
+                  <FormInput
+                    label="Full Address"
+                    value={formData.fullAddress}
+                    onChange={(value) =>
+                      setFormData({ ...formData, fullAddress: value })
+                    }
+                  />
+                  <FormInput
+                    label="Donation Date"
+                    type="date"
+                    value={formData.donationDate}
+                    onChange={(value) =>
+                      setFormData({ ...formData, donationDate: value })
+                    }
+                  />
+                  <FormInput
+                    label="Donation Time"
+                    type="time"
+                    value={formData.donationTime}
+                    onChange={(value) =>
+                      setFormData({ ...formData, donationTime: value })
+                    }
+                  />
+                </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                <FormInput
-                  label="Recipient Name"
-                  value={formData.recipientName}
-                  onChange={(value) =>
-                    setFormData({ ...formData, recipientName: value })
-                  }
-                />
-
-                <FormInput
-                  label="Blood Group"
-                  value={formData.bloodGroup}
-                  onChange={(value) =>
-                    setFormData({ ...formData, bloodGroup: value })
-                  }
-                />
-
-                <FormInput
-                  label="District"
-                  value={formData.recipientDistrict}
-                  onChange={(value) =>
-                    setFormData({
-                      ...formData,
-                      recipientDistrict: value,
-                    })
-                  }
-                />
-
-                <FormInput
-                  label="Upazila"
-                  value={formData.recipientUpazila}
-                  onChange={(value) =>
-                    setFormData({
-                      ...formData,
-                      recipientUpazila: value,
-                    })
-                  }
-                />
-
-                <FormInput
-                  label="Hospital"
-                  value={formData.recipientHospital}
-                  onChange={(value) =>
-                    setFormData({
-                      ...formData,
-                      recipientHospital: value,
-                    })
-                  }
-                />
-
-                <FormInput
-                  label="Full Address"
-                  value={formData.fullAddress}
-                  onChange={(value) =>
-                    setFormData({ ...formData, fullAddress: value })
-                  }
-                />
-
-                <FormInput
-                  label="Donation Date"
-                  type="date"
-                  value={formData.donationDate}
-                  onChange={(value) =>
-                    setFormData({ ...formData, donationDate: value })
-                  }
-                />
-
-                <FormInput
-                  label="Donation Time"
-                  type="time"
-                  value={formData.donationTime}
-                  onChange={(value) =>
-                    setFormData({ ...formData, donationTime: value })
-                  }
-                />
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Request Message
+                  </label>
+                  <textarea
+                    value={formData.requestMessage}
+                    onChange={(e) =>
+                      setFormData({ ...formData, requestMessage: e.target.value })
+                    }
+                    rows={4}
+                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                    placeholder="Additional information from the requester"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Request Message
-                </label>
-
-                <textarea
-                  value={formData.requestMessage}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      requestMessage: e.target.value,
-                    })
-                  }
-                  className="textarea textarea-bordered w-full"
-                  rows={3}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3">
+              <div className="flex flex-col-reverse justify-end gap-3 border-t border-gray-100 bg-gray-50 px-6 py-4 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => setEditModal(false)}
-                  className="btn btn-ghost"
                   disabled={saving}
+                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50"
                 >
                   Cancel
                 </button>
-
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn btn-error text-white"
+                  className="flex items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      Updating...
+                    </>
                   ) : (
-                    <CheckCircle className="h-4 w-4" />
+                    <>
+                      <CheckCircle size={16} />
+                      Update Request
+                    </>
                   )}
-
-                  Update Request
                 </button>
               </div>
             </form>
           </div>
-
-          <div
-            className="modal-backdrop"
-            onClick={() => !saving && setEditModal(false)}
-          />
         </div>
       )}
 
       {/* Delete Confirmation Modal */}
       {deleteModal && selectedDonation && (
-        <div className="modal modal-open">
-          <div className="modal-box max-w-md text-center">
-
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-              <AlertCircle className="h-8 w-8 text-red-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <AlertCircle size={25} />
             </div>
 
-            <h3 className="text-xl font-bold">
+            <h2 className="text-xl font-bold text-gray-900">
               Delete Donation Request?
-            </h3>
+            </h2>
 
-            <p className="mt-3 text-sm text-base-content/60">
-              Are you sure you want to delete the donation request of{" "}
-              <span className="font-semibold text-base-content">
-                {selectedDonation.recipientName}
-              </span>
+            <p className="mt-2 text-sm leading-6 text-gray-500">
+              Are you sure you want to delete the donation request for{" "}
+              <strong className="break-words text-gray-800">
+                {selectedDonation.recipientName || "this recipient"}
+              </strong>
               ? This action cannot be undone.
             </p>
 
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex justify-end gap-3">
               <button
+                type="button"
                 onClick={() => setDeleteModal(false)}
                 disabled={deleting}
-                className="btn btn-ghost"
+                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
               </button>
-
               <button
-                onClick={handleDelete}
+                type="button"
+                onClick={() => void handleDelete()}
                 disabled={deleting}
-                className="btn btn-error text-white"
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60"
               >
                 {deleting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Deleting...
+                  </>
                 ) : (
-                  <Trash2 className="h-4 w-4" />
+                  <>
+                    <Trash2 size={16} />
+                    Delete
+                  </>
                 )}
-
-                Delete
               </button>
             </div>
           </div>
-
-          <div
-            className="modal-backdrop"
-            onClick={() => !deleting && setDeleteModal(false)}
-          />
         </div>
       )}
     </div>
   );
 }
 
-// Details component
 function DetailItem({
   icon,
   label,
   value,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value?: string;
 }) {
   return (
-    <div className="rounded-lg border border-base-300 p-3">
-      <div className="mb-1 flex items-center gap-2 text-base-content/50">
-        <span className="text-red-500 [&>svg]:h-4 [&>svg]:w-4">
-          {icon}
-        </span>
-
-        <span className="text-xs">{label}</span>
+    <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+      <div className="mb-2 flex items-center gap-2 text-gray-400">
+        <span className="text-red-500 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
+        <span className="text-xs font-medium">{label}</span>
       </div>
-
-      <p className="break-words text-sm font-semibold">
+      <p className="break-words text-sm font-semibold text-gray-800">
         {value || "Not provided"}
       </p>
     </div>
   );
 }
 
-// Form input component
 function FormInput({
   label,
   value,
@@ -945,15 +1335,15 @@ function FormInput({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-medium">
+      <label className="mb-2 block text-sm font-semibold text-gray-700">
         {label}
       </label>
-
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="input input-bordered w-full"
+        required
+        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
       />
     </div>
   );
