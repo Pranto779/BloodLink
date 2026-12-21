@@ -74,7 +74,10 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const json = (await res.json()) as { user?: Partial<ProfileFormValues> };
+      const json = (await res.json()) as {
+        user?: Partial<ProfileFormValues>;
+        error?: string;
+      };
       if (!res.ok) throw new Error(json.error || "Failed to update profile");
 
       const updated = json.user ?? {};

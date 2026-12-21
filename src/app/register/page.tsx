@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import type { District, Upazila } from "@/lib/bd-locations";
 import { toast } from "sonner";
 
 import {
@@ -41,23 +42,7 @@ interface RegisterFormData {
   confirmPassword: string;
 }
 
-interface GeoItem {
-  id: string;
-  district_id?: string;
-  name: string;
-  bn_name?: string;
-}
-
-interface GeoTable {
-  type: string;
-  name: string;
-  data: GeoItem[];
-}
-
 // ================= CONSTANTS =================
-
-const GEO_BASE_URL =
-  "https://raw.githubusercontent.com/nuhil/bangladesh-geocode/master";
 
 const bloodGroups = [
   "A+",
@@ -94,26 +79,6 @@ const bloodDrops = [
   { left: "95%", delay: "7s", duration: "13s", size: 32 },
 ];
 
-// ================= GEO DATA =================
-
-function getGeoData(json: unknown, tableName: string): GeoItem[] {
-  if (!Array.isArray(json)) return [];
-
-  const table = json.find(
-    (item): item is GeoTable =>
-      typeof item === "object" &&
-      item !== null &&
-      "type" in item &&
-      "name" in item &&
-      item.type === "table" &&
-      item.name === tableName &&
-      "data" in item &&
-      Array.isArray(item.data)
-  );
-
-  return table?.data ?? [];
-}
-
 // ================= REGISTER PAGE =================
 
 export default function RegisterPage() {
@@ -122,8 +87,8 @@ export default function RegisterPage() {
   const [formData, setFormData] =
     useState<RegisterFormData>(initialForm);
 
-  const [districts, setDistricts] = useState<GeoItem[]>([]);
-  const [upazilas, setUpazilas] = useState<GeoItem[]>([]);
+  const [districts, setDistricts] = useState<District[]>([]);
+  const [upazilas, setUpazilas] = useState<Upazila[]>([]);
 
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [locationError, setLocationError] = useState("");
@@ -147,8 +112,8 @@ export default function RegisterPage() {
         setLocationError("");
 
         const [districtResponse, upazilaResponse] = await Promise.all([
-          fetch(`${GEO_BASE_URL}/districts/districts.json`),
-          fetch(`${GEO_BASE_URL}/upazilas/upazilas.json`),
+          fetch("/api/locations/districts"),
+          fetch("/api/locations/upazilas"),
         ]);
 
         if (!districtResponse.ok || !upazilaResponse.ok) {
@@ -156,24 +121,23 @@ export default function RegisterPage() {
         }
 
         const [districtJson, upazilaJson] = await Promise.all([
-          districtResponse.json(),
-          upazilaResponse.json(),
+          districtResponse.json() as Promise<{ districts?: District[] }>,
+          upazilaResponse.json() as Promise<{ upazilas?: Upazila[] }>,
         ]);
 
-        const districtList = getGeoData(districtJson, "districts");
-        const upazilaList = getGeoData(upazilaJson, "upazilas");
+        const districtList = Array.isArray(districtJson.districts)
+          ? districtJson.districts
+          : [];
+        const upazilaList = Array.isArray(upazilaJson.upazilas)
+          ? upazilaJson.upazilas
+          : [];
 
         if (!districtList.length || !upazilaList.length) {
           throw new Error("Location dataset format is invalid.");
         }
 
         if (isMounted) {
-          setDistricts(
-            districtList.sort((a, b) =>
-              a.name.localeCompare(b.name)
-            )
-          );
-
+          setDistricts(districtList);
           setUpazilas(upazilaList);
         }
       } catch (err) {

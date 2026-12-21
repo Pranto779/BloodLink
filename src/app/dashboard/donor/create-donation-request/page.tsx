@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
+import type { District, Upazila } from "@/lib/bd-locations";
 import { toast } from "sonner";
 
 import {
@@ -16,25 +18,6 @@ import {
   Loader2,
   MessageSquare,
 } from "lucide-react";
-
-interface Division {
-  division: string;
-  divisionbn?: string;
-}
-
-interface District {
-  district: string;
-  districtbn?: string;
-  upazilla: string[];
-}
-
-interface ApiResponse<T> {
-  status?: {
-    code: number;
-    message: string;
-  };
-  data: T;
-}
 
 const bloodGroups = [
   "A+",
@@ -60,6 +43,8 @@ const initialFormData = {
 };
 
 export default function CreateDonationRequestPage() {
+  const router = useRouter();
+
   const { data: session, isPending } = useSession();
 
   const user = session?.user;
@@ -67,110 +52,112 @@ export default function CreateDonationRequestPage() {
   const [formData, setFormData] = useState(initialFormData);
 
   const [districts, setDistricts] = useState<District[]>([]);
-  const [upazilas, setUpazilas] = useState<string[]>([]);
+  const [upazilas, setUpazilas] = useState<Upazila[]>([]);
 
   const [loadingLocations, setLoadingLocations] = useState(true);
+  const [loadingUpazilas, setLoadingUpazilas] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Fetch Bangladesh districts and upazilas
+  // Fetch all Bangladesh districts
   useEffect(() => {
-    const fetchLocations = async () => {
+    let isMounted = true;
+
+    const fetchDistricts = async () => {
       try {
         setLoadingLocations(true);
 
-        const divisionResponse = await fetch(
-          "https://bdapis.com/api/v1.2/divisions"
-        );
+        const response = await fetch("/api/locations/districts", {
+          cache: "no-store",
+        });
 
-        if (!divisionResponse.ok) {
-          throw new Error("Failed to load divisions");
+        if (!response.ok) {
+          throw new Error("Failed to load districts");
         }
 
-        const divisionResult: ApiResponse<Division[]> =
-          await divisionResponse.json();
+        const result: { districts?: District[] } =
+          await response.json();
 
-        if (!Array.isArray(divisionResult.data)) {
-          throw new Error("Invalid division data");
+        if (!Array.isArray(result.districts)) {
+          throw new Error("Invalid district data");
         }
 
-        const results = await Promise.all(
-          divisionResult.data.map(async (division) => {
-            const response = await fetch(
-              `https://bdapis.com/api/v1.2/division/${encodeURIComponent(
-                division.division.toLowerCase()
-              )}`
-            );
-
-            if (!response.ok) {
-              throw new Error(
-                `Failed to load ${division.division}`
-              );
-            }
-
-            const result: ApiResponse<District[]> =
-              await response.json();
-
-            if (!Array.isArray(result.data)) {
-              throw new Error(
-                `Invalid district data for ${division.division}`
-              );
-            }
-
-            return result.data;
-          })
-        );
-
-        const allDistricts = results.flat();
-
-        if (allDistricts.length === 0) {
-          throw new Error("No districts found");
+        if (isMounted) {
+          setDistricts(result.districts);
         }
-
-        setDistricts(allDistricts);
-
       } catch (error) {
-        console.error("Location API error:", error);
+        console.error("District API Error:", error);
 
-        toast.error(
-          "Could not load districts. Please refresh the page."
-        );
+        if (isMounted) {
+          toast.error(
+            "Could not load districts. Please refresh the page."
+          );
+        }
       } finally {
-        setLoadingLocations(false);
+        if (isMounted) {
+          setLoadingLocations(false);
+        }
       }
     };
 
-    fetchLocations();
+    fetchDistricts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Handle district selection
-  const handleDistrictChange = (
+  // Handle district selection and fetch upazilas
+  const handleDistrictChange = async (
     e: ChangeEvent<HTMLSelectElement>
   ) => {
-    const selectedDistrict = e.target.value;
+    const selectedId = e.target.value;
+
+    const selectedDistrict = districts.find(
+      (district) => district.id === selectedId
+    );
 
     setFormData((prev) => ({
       ...prev,
-      recipientDistrict: selectedDistrict,
+      recipientDistrict: selectedDistrict?.name || "",
       recipientUpazila: "",
     }));
 
-    if (!selectedDistrict) {
-      setUpazilas([]);
-      return;
-    }
+    setUpazilas([]);
 
-    const selectedData = districts.find(
-      (item) =>
-        item.district.toLowerCase() ===
-        selectedDistrict.toLowerCase()
-    );
+    if (!selectedId) return;
 
-    const upazilaList = selectedData?.upazilla || [];
+    try {
+      setLoadingUpazilas(true);
 
-    setUpazilas(upazilaList);
+      const response = await fetch(
+        `/api/locations/upazilas?districtId=${encodeURIComponent(selectedId)}`,
+        {
+          cache: "no-store",
+        }
+      );
 
-    if (upazilaList.length === 0) {
-      toast.error("No upazila found for this district.");
+      if (!response.ok) {
+        throw new Error("Failed to load upazilas");
+      }
+
+      const result: { upazilas?: Upazila[] } =
+        await response.json();
+
+      if (!Array.isArray(result.upazilas)) {
+        throw new Error("Invalid upazila data");
+      }
+
+      setUpazilas(result.upazilas);
+
+      if (result.upazilas.length === 0) {
+        toast.error("No upazila found for this district.");
+      }
+    } catch (error) {
+      console.error("Upazila API Error:", error);
+
+      toast.error("Could not load upazilas. Please try again.");
+    } finally {
+      setLoadingUpazilas(false);
     }
   };
 
@@ -201,13 +188,7 @@ export default function CreateDonationRequestPage() {
 
     if (loading) return;
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-    if (!API_URL) {
-      toast.error("API URL is missing. Check your .env.local file.");
-      console.error("NEXT_PUBLIC_API_URL is not configured");
-      return;
-    }
+    const API_URL = "/api/donation-requests";
 
     setLoading(true);
 
@@ -216,22 +197,13 @@ export default function CreateDonationRequestPage() {
     );
 
     try {
-      const response = await fetch(
-        `${API_URL.replace(/\/$/, "")}/donation`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            requesterName: user.name,
-            requesterEmail: user.email,
-            ...formData,
-            status: "pending",
-            createdAt: new Date().toISOString(),
-          }),
-        }
-      );
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
       const responseText = await response.text();
 
@@ -254,8 +226,8 @@ export default function CreateDonationRequestPage() {
       if (!response.ok) {
         throw new Error(
           result.message ||
-          result.error ||
-          `Server error: ${response.status}`
+            result.error ||
+            `Server error: ${response.status}`
         );
       }
 
@@ -267,6 +239,7 @@ export default function CreateDonationRequestPage() {
       setFormData(initialFormData);
       setUpazilas([]);
 
+      router.push("/dashboard/donor/my-donation-requests");
     } catch (error) {
       console.error("Donation submission error:", error);
 
@@ -276,7 +249,6 @@ export default function CreateDonationRequestPage() {
           : "Something went wrong. Please try again.",
         { id: toastId }
       );
-
     } finally {
       setLoading(false);
     }
@@ -427,7 +399,13 @@ export default function CreateDonationRequestPage() {
 
                 <select
                   name="recipientDistrict"
-                  value={formData.recipientDistrict}
+                  value={
+                    districts.find(
+                      (district) =>
+                        district.name ===
+                        formData.recipientDistrict
+                    )?.id || ""
+                  }
                   onChange={handleDistrictChange}
                   className={inputClass}
                   required
@@ -442,14 +420,14 @@ export default function CreateDonationRequestPage() {
                   {districts
                     .slice()
                     .sort((a, b) =>
-                      a.district.localeCompare(b.district)
+                      a.name.localeCompare(b.name)
                     )
                     .map((district) => (
                       <option
-                        key={district.district}
-                        value={district.district}
+                        key={district.id}
+                        value={district.id}
                       >
-                        {district.district}
+                        {district.name}
                       </option>
                     ))}
                 </select>
@@ -463,27 +441,52 @@ export default function CreateDonationRequestPage() {
 
                 <select
                   name="recipientUpazila"
-                  value={formData.recipientUpazila}
-                  onChange={handleChange}
+                  value={
+                    upazilas.find(
+                      (upazila) =>
+                        upazila.name ===
+                        formData.recipientUpazila
+                    )?.id || ""
+                  }
+                  onChange={(e) => {
+                    const selected = upazilas.find(
+                      (item) =>
+                        item.id === e.target.value
+                    );
+
+                    setFormData((prev) => ({
+                      ...prev,
+                      recipientUpazila:
+                        selected?.name || "",
+                    }));
+                  }}
                   className={inputClass}
                   required
                   disabled={
                     !formData.recipientDistrict ||
+                    loadingUpazilas ||
                     upazilas.length === 0
                   }
                 >
                   <option value="">
                     {!formData.recipientDistrict
                       ? "Select district first"
-                      : "Select upazila"}
+                      : loadingUpazilas
+                        ? "Loading upazilas..."
+                        : "Select upazila"}
                   </option>
 
                   {upazilas
                     .slice()
-                    .sort((a, b) => a.localeCompare(b))
+                    .sort((a, b) =>
+                      a.name.localeCompare(b.name)
+                    )
                     .map((upazila) => (
-                      <option key={upazila} value={upazila}>
-                        {upazila}
+                      <option
+                        key={upazila.id}
+                        value={upazila.id}
+                      >
+                        {upazila.name}
                       </option>
                     ))}
                 </select>
@@ -501,7 +504,6 @@ export default function CreateDonationRequestPage() {
             </h2>
 
             <div className="grid gap-5 sm:grid-cols-2">
-
               <div>
                 <label className={labelClass}>
                   Hospital Name *
@@ -550,7 +552,6 @@ export default function CreateDonationRequestPage() {
             </h2>
 
             <div className="grid gap-5 sm:grid-cols-2">
-
               <div>
                 <label className={labelClass}>
                   Donation Date *
@@ -611,7 +612,12 @@ export default function CreateDonationRequestPage() {
           {/* Submit Button */}
           <button
             type="submit"
-            disabled={loading || !user || loadingLocations}
+            disabled={
+              loading ||
+              !user ||
+              loadingLocations ||
+              loadingUpazilas
+            }
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
