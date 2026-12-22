@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
+import {
+  getDonations,
+  updateDonationStatusUnencoded,
+} from "@/services/donations.service";
 
 import {
   Search,
@@ -72,9 +76,7 @@ export default function AllBloodDonationRequestPage() {
         throw new Error("API URL is not configured.");
       }
 
-      const response = await fetch(`${API_URL}/donations`, {
-        cache: "no-store",
-      });
+      const response = await getDonations();
 
       if (!response.ok) {
         const result = (await response.json().catch(() => ({}))) as {
@@ -166,15 +168,9 @@ export default function AllBloodDonationRequestPage() {
         body.donorEmail = session.user.email;
       }
 
-      const response = await fetch(
-        `${API_URL}/donations/${request._id}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        }
+      const response = await updateDonationStatusUnencoded(
+        request._id,
+        body
       );
 
       const result = (await response.json().catch(() => ({}))) as {

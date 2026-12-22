@@ -15,6 +15,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { TableLoadingState } from "@/components/dashboard/loading-state";
 import type { FundingRecord } from "@/lib/types";
+import { getFunding, submitFunding } from "@/services/funding.service";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(amount);
@@ -42,7 +43,7 @@ export default function FundingClient() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/funding", { cache: "no-store" });
+      const res = await getFunding();
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load funding data");
       setFundings(json.fundings ?? []);
@@ -64,11 +65,7 @@ export default function FundingClient() {
     }
     try {
       setSubmitting(true);
-      const res = await fetch("/api/funding", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: value }),
-      });
+      const res = await submitFunding({ amount: value });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to submit funding");
       toast.success("Thank you for your contribution!");

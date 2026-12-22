@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { toast } from "sonner";
+import { getDonationDetails } from "@/services/donations.service";
 
 interface DonationRequest {
   _id: string;
@@ -85,12 +86,7 @@ export default function DonationRequestDetailsPage() {
           throw new Error("API URL is not configured.");
         }
 
-        const response = await fetch(
-          `${API_URL}/donation-details/${encodeURIComponent(id)}`,
-          {
-            cache: "no-store",
-          }
-        );
+        const response = await getDonationDetails(id);
 
         const data = await response.json();
 

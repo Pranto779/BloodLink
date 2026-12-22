@@ -25,6 +25,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  deleteDonationEncoded,
+  getDonationDetails,
+  getDonations,
+  updateDonationEncoded,
+  updateDonationStatusEncoded,
+} from "@/services/donations.service";
 
 type DonationStatus = "pending" | "inprogress" | "done" | "canceled";
 
@@ -189,9 +196,7 @@ export default function AllDonationRequestsPage() {
         throw new Error("API URL is not configured");
       }
 
-      const response = await fetch(`${API_URL}/donations`, {
-        cache: "no-store",
-      });
+      const response = await getDonations();
 
       if (!response.ok) {
         throw new Error("Failed to fetch donation requests");
@@ -289,10 +294,7 @@ export default function AllDonationRequestsPage() {
     setDetailLoading(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/donation-details/${encodeURIComponent(donation._id)}`,
-        { cache: "no-store" }
-      );
+      const response = await getDonationDetails(donation._id);
 
       if (!response.ok) {
         throw new Error("Failed to fetch donation details");
@@ -365,13 +367,9 @@ export default function AllDonationRequestsPage() {
         requestMessage: formData.requestMessage.trim(),
       };
 
-      const response = await fetch(
-        `${API_URL}/donations/update/${encodeURIComponent(selectedDonation._id)}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
+      const response = await updateDonationEncoded(
+        selectedDonation._id,
+        payload
       );
 
       if (!response.ok) {
@@ -418,10 +416,7 @@ export default function AllDonationRequestsPage() {
     try {
       setDeleting(true);
 
-      const response = await fetch(
-        `${API_URL}/donations/delete/${encodeURIComponent(selectedDonation._id)}`,
-        { method: "DELETE" }
-      );
+      const response = await deleteDonationEncoded(selectedDonation._id);
 
       if (!response.ok) {
         const message = await readErrorMessage(response, "Failed to delete donation");
@@ -450,14 +445,9 @@ export default function AllDonationRequestsPage() {
     try {
       setUpdatingStatus(donation._id);
 
-      const response = await fetch(
-        `${API_URL}/donations/${encodeURIComponent(donation._id)}/status`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status }),
-        }
-      );
+      const response = await updateDonationStatusEncoded(donation._id, {
+        status,
+      });
 
       if (!response.ok) {
         const message = await readErrorMessage(response, "Failed to update status");

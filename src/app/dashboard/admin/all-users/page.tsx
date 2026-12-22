@@ -23,6 +23,11 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  getUsers,
+  updateUserRole,
+  updateUserStatus,
+} from "@/services/users.service";
 
 type UserRole = "donor" | "volunteer" | "admin";
 type UserStatus = "active" | "blocked";
@@ -80,15 +85,10 @@ export default function AllUsersPage() {
     "block" | "unblock" | null
   >(null);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
   // Fetch All Users
   const fetchUsers = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/users`, {
-        method: "GET",
-        cache: "no-store",
-      });
+      const response = await getUsers();
 
       const result = await response.json().catch(() => []);
 
@@ -121,7 +121,7 @@ export default function AllUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [API_URL]);
+  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -146,18 +146,9 @@ export default function AllUsersPage() {
     try {
       setUpdatingId(user.id);
 
-      const response = await fetch(
-        `${API_URL}/users/${encodeURIComponent(user.id)}/role`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            role: newRole,
-          }),
-        }
-      );
+      const response = await updateUserRole(user.id, {
+        role: newRole,
+      });
 
       const result = await response.json().catch(() => ({}));
 
@@ -214,18 +205,9 @@ export default function AllUsersPage() {
     try {
       setUpdatingId(selectedUser.id);
 
-      const response = await fetch(
-        `${API_URL}/users/${encodeURIComponent(selectedUser.id)}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            status: newStatus,
-          }),
-        }
-      );
+      const response = await updateUserStatus(selectedUser.id, {
+        status: newStatus,
+      });
 
       const result = await response.json().catch(() => ({}));
 

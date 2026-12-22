@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import { updateProfile } from "@/services/profile.service";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -69,11 +70,7 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
 
     try {
       setSaving(true);
-      const res = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      const res = await updateProfile(values);
       const json = (await res.json()) as {
         user?: Partial<ProfileFormValues>;
         error?: string;

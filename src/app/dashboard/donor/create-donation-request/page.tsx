@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import type { District, Upazila } from "@/lib/bd-locations";
 import { toast } from "sonner";
+import { createDonation } from "@/services/donations.service";
+import { getDistricts, getUpazilas } from "@/services/locations.service";
 
 import {
   Droplet,
@@ -66,9 +68,7 @@ export default function CreateDonationRequestPage() {
       try {
         setLoadingLocations(true);
 
-        const response = await fetch("/api/locations/districts", {
-          cache: "no-store",
-        });
+        const response = await getDistricts();
 
         if (!response.ok) {
           throw new Error("Failed to load districts");
@@ -129,12 +129,7 @@ export default function CreateDonationRequestPage() {
     try {
       setLoadingUpazilas(true);
 
-      const response = await fetch(
-        `/api/locations/upazilas?districtId=${encodeURIComponent(selectedId)}`,
-        {
-          cache: "no-store",
-        }
-      );
+      const response = await getUpazilas(selectedId);
 
       if (!response.ok) {
         throw new Error("Failed to load upazilas");
@@ -188,8 +183,6 @@ export default function CreateDonationRequestPage() {
 
     if (loading) return;
 
-    const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/donation`;
-
     setLoading(true);
 
     const toastId = toast.loading(
@@ -197,18 +190,12 @@ export default function CreateDonationRequestPage() {
     );
 
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          requesterName: user.name || "",
-          requesterEmail: user.email || "",
-          status: "pending",
-          createdAt: new Date(),
-        }),
+      const response = await createDonation({
+        ...formData,
+        requesterName: user.name || "",
+        requesterEmail: user.email || "",
+        status: "pending",
+        createdAt: new Date(),
       });
 
       const responseText = await response.text();

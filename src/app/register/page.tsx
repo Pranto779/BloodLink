@@ -12,6 +12,10 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import type { District, Upazila } from "@/lib/bd-locations";
 import { toast } from "sonner";
+import {
+  getRegistrationDistricts,
+  getRegistrationUpazilas,
+} from "@/services/locations.service";
 
 import {
   User,
@@ -112,8 +116,8 @@ export default function RegisterPage() {
         setLocationError("");
 
         const [districtResponse, upazilaResponse] = await Promise.all([
-          fetch("/api/locations/districts"),
-          fetch("/api/locations/upazilas"),
+          getRegistrationDistricts(),
+          getRegistrationUpazilas(),
         ]);
 
         if (!districtResponse.ok || !upazilaResponse.ok) {

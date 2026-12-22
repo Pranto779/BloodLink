@@ -19,6 +19,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
+import {
+  deleteDonationUnencoded,
+  getDonationsByEmail,
+  updateDonationStatusUnencoded,
+  updateDonationUnencoded,
+} from "@/services/donations.service";
 
 interface DonationRequest {
   _id: string;
@@ -104,10 +110,7 @@ export default function MyDonationRequestsPage() {
           throw new Error("API URL is not configured.");
         }
 
-        const response = await fetch(
-          `${API_URL}/donations/${encodeURIComponent(user.email)}`,
-          { cache: "no-store" }
-        );
+        const response = await getDonationsByEmail(user.email);
 
         if (!response.ok) {
           throw new Error("Failed to load donation requests.");
@@ -210,13 +213,9 @@ export default function MyDonationRequestsPage() {
 
       setSaving(true);
 
-      const response = await fetch(
-        `${API_URL}/donations/update/${editingRequest._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(editForm),
-        }
+      const response = await updateDonationUnencoded(
+        editingRequest._id,
+        editForm
       );
 
       const json = (await response.json().catch(() => ({}))) as {
@@ -265,10 +264,7 @@ export default function MyDonationRequestsPage() {
 
       setDeleting(true);
 
-      const response = await fetch(
-        `${API_URL}/donations/delete/${selectedRequest._id}`,
-        { method: "DELETE" }
-      );
+      const response = await deleteDonationUnencoded(selectedRequest._id);
 
       const json = (await response.json().catch(() => ({}))) as {
         message?: string;
@@ -307,14 +303,7 @@ export default function MyDonationRequestsPage() {
 
       setUpdatingId(id);
 
-      const response = await fetch(
-        `${API_URL}/donations/${id}/status`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status }),
-        }
-      );
+      const response = await updateDonationStatusUnencoded(id, { status });
 
       const json = (await response.json().catch(() => ({}))) as {
         message?: string;

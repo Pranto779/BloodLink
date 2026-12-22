@@ -21,6 +21,7 @@ import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { TableLoadingState } from "@/components/dashboard/loading-state";
 import type { DashboardUser } from "@/lib/types";
+import { getInternalUsers, updateInternalUser } from "@/services/users.service";
 
 type StatusFilter = "all" | "active" | "blocked";
 
@@ -55,7 +56,7 @@ export function UserManagementTable({ currentUserId }: { currentUserId: string }
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/users", { cache: "no-store" });
+      const res = await getInternalUsers();
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load users");
       setUsers(json.users ?? []);
@@ -89,11 +90,7 @@ export function UserManagementTable({ currentUserId }: { currentUserId: string }
         : actionState.action === "make_volunteer" ? { role: "volunteer" }
         : { role: "admin" };
 
-      const res = await fetch(`/api/users/${actionState.user.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await updateInternalUser(actionState.user.id, payload);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to update user");
       toast.success("User updated successfully");

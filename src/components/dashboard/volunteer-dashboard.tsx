@@ -27,6 +27,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { cn } from "@/lib/utils";
+import { getDashboardStats } from "@/services/dashboard.service";
 import type {
   DashboardActivityType,
   DashboardRecentRequest,
@@ -308,11 +309,7 @@ export function VolunteerDashboard({
     setError(null);
 
     try {
-      const res = await fetch("/api/dashboard/stats", {
-        cache: "no-store",
-        credentials: "same-origin",
-        signal: controller.signal,
-      });
+      const res = await getDashboardStats(controller.signal);
       const json = await res.json().catch(() => ({}));
 
       if (requestId !== requestIdRef.current) return;
