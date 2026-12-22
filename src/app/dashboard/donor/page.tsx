@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-session";
-import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
+import { DonorDashboard } from "@/components/dashboard/donor-dashboard";
 
 export const instant = false;
 
@@ -19,5 +19,5 @@ export default async function DonorDashboardPage() {
     redirect(`/dashboard/${user.role}`);
   }
 
-  return <DashboardOverview role="donor" />;
+  return <DonorDashboard donorName={user.name} />;
 }

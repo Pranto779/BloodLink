@@ -73,7 +73,9 @@ export interface DashboardRecentRequest {
   bloodGroup: string;
   status: DonationStatus;
   requesterName?: string;
+  requesterEmail?: string;
   donorName?: string | null;
+  donorEmail?: string | null;
   createdAt: string | null;
   updatedAt: string | null;
 }

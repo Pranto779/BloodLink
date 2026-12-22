@@ -40,7 +40,12 @@ function mapRequest(
 ): DashboardRecentRequest {
   return {
     _id: String(item._id),
-    ...(includeRequester ? { requesterName: String(item.requesterName ?? "") } : {}),
+    ...(includeRequester
+      ? {
+          requesterName: String(item.requesterName ?? ""),
+          requesterEmail: String(item.requesterEmail ?? ""),
+        }
+      : {}),
     recipientName: String(item.recipientName ?? ""),
     recipientDistrict: String(item.recipientDistrict ?? ""),
     recipientUpazila: String(item.recipientUpazila ?? ""),
@@ -50,6 +55,7 @@ function mapRequest(
     bloodGroup: String(item.bloodGroup ?? ""),
     status: normalizeStatus(item.status),
     donorName: item.donorName ? String(item.donorName) : null,
+    donorEmail: item.donorEmail ? String(item.donorEmail) : null,
     createdAt: toIso(item.createdAt),
     updatedAt: toIso(item.updatedAt),
   };
@@ -171,7 +177,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const requestsCol = db.collection("donationRequests");
+  const requestsCol = db.collection("createDonation");
   const fundingsCol = db.collection("fundings");
   const usersCol = db.collection("user");
 
@@ -256,18 +262,22 @@ export async function GET() {
   }
 
   // Donor dashboard: only data belonging to the authenticated donor is queried.
+  // Donation requests are created through the backend API in the
+  // `createDonation` collection and linked to the donor by requester email.
+  const donorRequestsCol = db.collection("createDonation");
   const donorFundingFilter = {
     $or: [{ donorId: user.id }, { donorEmail: user.email }],
   };
+  const donorRequestFilter = { requesterEmail: user.email };
 
   const [totalRequests, pending, inprogress, done, canceled, recentRequests, fundings] =
     await Promise.all([
-      requestsCol.countDocuments({ requesterId: user.id }),
-      requestsCol.countDocuments({ requesterId: user.id, status: "pending" }),
-      requestsCol.countDocuments({ requesterId: user.id, status: "inprogress" }),
-      requestsCol.countDocuments({ requesterId: user.id, status: "done" }),
-      requestsCol.countDocuments({ requesterId: user.id, status: "canceled" }),
-      requestsCol.find({ requesterId: user.id }).sort({ createdAt: -1 }).limit(8).toArray(),
+      donorRequestsCol.countDocuments(donorRequestFilter),
+      donorRequestsCol.countDocuments({ ...donorRequestFilter, status: "pending" }),
+      donorRequestsCol.countDocuments({ ...donorRequestFilter, status: "inprogress" }),
+      donorRequestsCol.countDocuments({ ...donorRequestFilter, status: "done" }),
+      donorRequestsCol.countDocuments({ ...donorRequestFilter, status: "canceled" }),
+      donorRequestsCol.find(donorRequestFilter).sort({ createdAt: -1 }).limit(3).toArray(),
       fundingsCol
         .find(donorFundingFilter, { projection: { amount: 1, donorName: 1, createdAt: 1 } })
         .toArray(),
