@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -48,6 +48,20 @@ interface Donation {
 }
 
 export default function DonationDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#090909]">
+          <Loader2 className="animate-spin text-red-500" size={38} />
+        </div>
+      }
+    >
+      <DonationDetailsContent />
+    </Suspense>
+  );
+}
+
+function DonationDetailsContent() {
   const params = useParams();
   const router = useRouter();
 
@@ -115,6 +129,16 @@ export default function DonationDetailsPage() {
     e.preventDefault();
 
     if (!user || !donation) return;
+
+    // Prevent donating to own request
+    if (
+      user.email?.trim().toLowerCase() ===
+      donation.requesterEmail?.trim().toLowerCase()
+    ) {
+      toast.error("You cannot donate to your own request!");
+      setShowModal(false);
+      return;
+    }
 
     if (donation.status !== "pending") {
       toast.error("This donation request is no longer available.");
@@ -238,6 +262,11 @@ export default function DonationDetailsPage() {
   }
 
   const isPending = donation.status === "pending";
+
+  // Check whether the logged-in user created this request
+  const isOwnRequest =
+    user?.email?.trim().toLowerCase() ===
+    donation.requesterEmail?.trim().toLowerCase();
 
   return (
     <main className="min-h-screen bg-[#090909] px-4 py-10 text-gray-200 sm:px-6">
@@ -464,7 +493,8 @@ export default function DonationDetailsPage() {
 
         {/* Donate Button */}
         <div className="mt-8 rounded-2xl border border-[#292929] bg-[#151515] p-6 text-center sm:p-8">
-          {isPending ? (
+
+          {isPending && !isOwnRequest ? (
             <>
               <HeartHandshake
                 size={42}
@@ -476,7 +506,7 @@ export default function DonationDetailsPage() {
               </h2>
 
               <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-400">
-                Your donation can save someone's life. Confirm your
+                Your donation can save someone&apos;s life. Confirm your
                 willingness to donate blood for this request.
               </p>
 
@@ -488,6 +518,19 @@ export default function DonationDetailsPage() {
                 Donate Now
               </button>
             </>
+          ) : isPending && isOwnRequest ? (
+            <div className="flex flex-col items-center">
+              <AlertCircle size={42} className="text-yellow-500" />
+
+              <h2 className="mt-4 text-xl font-bold text-white">
+                This Is Your Own Request
+              </h2>
+
+              <p className="mt-2 text-sm text-gray-400">
+                You cannot donate to a blood donation request created by yourself.
+                Another donor needs to respond.
+              </p>
+            </div>
           ) : (
             <div className="flex flex-col items-center">
               <CheckCircle size={42} className="text-green-500" />

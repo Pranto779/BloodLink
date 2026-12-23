@@ -18,4 +18,4 @@ if (process.env.NODE_ENV !== "production") {
   global._bloodlinkMongoClient = mongoClient;
 }
 
-export const db: Db = mongoClient.db("BloodLink");
+export const db: Db = (await mongoClient.connect()).db("BloodLink");

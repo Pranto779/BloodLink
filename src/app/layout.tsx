@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/navbar";
@@ -35,7 +36,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <Navbar />
+          <Suspense fallback={null}>
+            <Navbar />
+          </Suspense>
 
           {children}
 
@@ -46,7 +49,9 @@ export default function RootLayout({
             duration={3000}
             theme="dark"
           />
-          <Footer/>
+          <Suspense fallback={null}>
+            <Footer/>
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

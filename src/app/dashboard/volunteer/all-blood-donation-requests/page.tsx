@@ -67,7 +67,7 @@ export default function AllBloodDonationRequestPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const itemsPerPage = 8;
+  const itemsPerPage = 5;
 
   // Fetch All Donation Requests
   const fetchRequests = useCallback(async (silent = false) => {
