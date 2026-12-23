@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  Activity,
   AlertTriangle,
   ArrowRight,
   CalendarDays,
@@ -33,35 +32,12 @@ import { cn } from "@/lib/utils";
 import { getDashboardStats } from "@/services/dashboard.service";
 
 import type {
-  DashboardActivityType,
   DashboardRecentRequest,
   DashboardStatsResponse,
 } from "@/lib/types";
 
 const REFRESH_INTERVAL_MS = 30_000;
 const ALL_REQUESTS_HREF = "/dashboard/volunteer/all-blood-donation-requests";
-
-const ACTIVITY_META: Record<
-  DashboardActivityType,
-  { icon: LucideIcon; className: string }
-> = {
-  request_created: {
-    icon: Droplet,
-    className: "bg-red-50 text-red-600 ring-red-100",
-  },
-  request_status: {
-    icon: Activity,
-    className: "bg-blue-50 text-blue-600 ring-blue-100",
-  },
-  user_joined: {
-    icon: Users,
-    className: "bg-purple-50 text-purple-600 ring-purple-100",
-  },
-  funding_received: {
-    icon: HandCoins,
-    className: "bg-emerald-50 text-emerald-600 ring-emerald-100",
-  },
-};
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-BD", {
@@ -83,33 +59,6 @@ function formatDate(value?: string | null) {
     day: "numeric",
     year: "numeric",
   });
-}
-
-function formatRelativeTime(value?: string | null) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return value;
-
-  const diffMs = Date.now() - date.getTime();
-
-  if (diffMs <= 0) return "Just now";
-
-  const minutes = Math.floor(diffMs / 60_000);
-
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-
-  const hours = Math.floor(minutes / 60);
-
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-
-  if (days < 7) return `${days}d ago`;
-
-  return formatDate(value);
 }
 
 function formatUpdatedAt(value: Date) {
@@ -400,7 +349,6 @@ export function VolunteerDashboard({
   const { stats } = data;
 
   const recentRequests = (data.recentRequests ?? []).slice(0, 3);
-  const recentActivities = data.activities ?? [];
 
   const displayName = volunteerName?.trim() || "Volunteer";
 
@@ -511,10 +459,9 @@ export function VolunteerDashboard({
         ))}
       </div>
 
-      {/* Recent Requests + Recent Activity */}
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
-        {/* Recent Donation Requests */}
-        <Card className="h-full border-gray-200/80 shadow-sm lg:col-span-2">
+      {/* Recent Donation Requests */}
+      <div className="grid grid-cols-1 gap-5">
+        <Card className="w-full border-gray-200/80 shadow-sm">
           <CardHeader className="flex flex-col gap-3 border-b border-gray-100 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="text-base font-semibold text-gray-900">
@@ -554,97 +501,6 @@ export function VolunteerDashboard({
                   />
                 ))}
               </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recent Activity */}
-        <Card className="flex h-full flex-col border-gray-200/80 shadow-sm lg:col-span-1">
-          <CardHeader className="border-b border-gray-100 px-4 py-4">
-            <CardTitle className="text-base font-semibold text-gray-900">
-              Recent Activity
-            </CardTitle>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Latest activity across BloodLink.
-            </p>
-          </CardHeader>
-
-          <CardContent className="min-h-0 flex-1 p-0">
-            {recentActivities.length === 0 ? (
-              <div className="p-5">
-                <EmptyState
-                  icon={<Activity className="h-7 w-7" />}
-                  title="No recent activity"
-                  description="Blood donation request activity will appear here as it happens."
-                />
-              </div>
-            ) : (
-              <div className="relative">
-                {/* Activity Scroll Area */}
-              <ol
-  aria-label="Recent activity list"
-  className="
-    h-[330px]
-    overflow-y-scroll
-    overscroll-contain
-    divide-y
-    divide-gray-100
-    [scrollbar-width:thin]
-    [scrollbar-color:#9ca3af_#f3f4f6]
-    [&::-webkit-scrollbar]:w-2
-    [&::-webkit-scrollbar-track]:bg-gray-100
-    [&::-webkit-scrollbar-thumb]:rounded-full
-    [&::-webkit-scrollbar-thumb]:bg-gray-400
-    [&::-webkit-scrollbar-thumb:hover]:bg-gray-600
-  "
->
-  {recentActivities.map((activity) => {
-    const activityMeta = ACTIVITY_META[activity.type];
-    const ActivityIcon = activityMeta.icon;
-
-    return (
-      <li
-        key={activity.id}
-        className="flex h-[110px] shrink-0 gap-2.5 overflow-hidden px-4 py-3"
-      >
-        <div
-          className={cn(
-            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
-            activityMeta.className,
-          )}
-        >
-          <ActivityIcon className="h-3.5 w-3.5" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-1.5">
-            <p className="text-sm font-semibold text-gray-900">
-              {activity.title}
-            </p>
-
-            <span className="whitespace-nowrap text-[11px] text-gray-400">
-              {formatRelativeTime(activity.timestamp)}
-            </span>
-          </div>
-
-          {activity.description && (
-            <p className="mt-1 break-words text-xs leading-5 text-gray-500">
-              {activity.description}
-            </p>
-          )}
-
-          {activity.status && (
-            <div className="mt-2">
-              <StatusBadge status={activity.status} />
-            </div>
-          )}
-        </div>
-      </li>
-    );
-  })}
-</ol>
-              </div>
             )}
           </CardContent>
         </Card>
