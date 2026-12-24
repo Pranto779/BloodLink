@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { XCircle } from "lucide-react";
+import { io } from "next/cache";
+import { Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/lib/mongodb";
@@ -10,11 +12,40 @@ export const metadata = {
   title: "Payment Canceled | BloodLink",
 };
 
-export default async function PaymentCancelPage({
+export default function PaymentCancelPage({
   searchParams,
 }: {
   searchParams: Promise<{ session_id?: string }>;
 }) {
+  return (
+    <Suspense fallback={<PaymentCancelFallback />}>
+      <PaymentCancelContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function PaymentCancelFallback() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-12">
+      <Card className="w-full max-w-lg border-gray-200/80 shadow-sm">
+        <CardContent className="flex flex-col items-center p-8 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+          <p className="mt-4 text-sm text-gray-500">
+            Updating your payment status...
+          </p>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
+
+async function PaymentCancelContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  await io();
+
   const { session_id } = await searchParams;
 
   if (session_id) {
@@ -56,9 +87,9 @@ export default async function PaymentCancelPage({
                 Try Again
               </Button>
             </Link>
-            <Link href="/dashboard/payments">
+            <Link href="/dashboard">
               <Button variant="outline" className="w-full sm:w-auto">
-                View My Payments
+                Back to Dashboard
               </Button>
             </Link>
           </div>

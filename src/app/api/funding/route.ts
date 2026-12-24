@@ -6,16 +6,10 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const filter =
-    user.role === "admin"
-      ? {}
-      : { $or: [{ donorId: user.id }, { donorEmail: user.email }] };
-
   const items = await db
     .collection("fundings")
-    .find(filter)
+    .find({})
     .sort({ createdAt: -1 })
-    .limit(100)
     .toArray();
 
   const total = items

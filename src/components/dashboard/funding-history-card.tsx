@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, HandCoins, Receipt } from "lucide-react";
+import { CalendarDays, HandCoins } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -52,14 +52,6 @@ export function FundingHistoryCard({
         </div>
 
         <div className="flex w-fit items-center gap-2">
-          <Link
-            href="/dashboard/payments"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
-          >
-            <Receipt className="h-4 w-4" />
-            Payments
-          </Link>
-
           <Link
             href="/dashboard/funding"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-sm font-medium text-white transition hover:bg-red-700"

@@ -7,11 +7,3 @@ export function createCheckoutSession(
     body: JSON.stringify(payload),
   });
 }
-
-export function getPayments(sessionId?: string): Promise<Response> {
-  const url = sessionId
-    ? `/api/payments?session_id=${encodeURIComponent(sessionId)}`
-    : "/api/payments";
-
-  return fetch(url, { cache: "no-store" });
-}

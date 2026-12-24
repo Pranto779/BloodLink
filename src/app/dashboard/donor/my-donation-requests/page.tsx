@@ -474,18 +474,18 @@ export default function MyDonationRequestsPage() {
         </div>
       ) : (
         <>
-          {/* Desktop Table */}
-          <div className="hidden w-full min-w-0 overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm lg:block">
-            <table className="w-full min-w-[950px] table-fixed text-left text-xs">
+          {/* Desktop Table - No Horizontal Scrollbar */}
+          <div className="hidden w-full min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm lg:block">
+            <table className="w-full table-fixed text-left text-xs">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="w-[13%] px-1.5 py-3">Recipient</th>
-                  <th className="w-[17%] px-1.5 py-3">Location</th>
-                  <th className="w-[8%] px-1.5 py-3">Blood</th>
-                  <th className="w-[15%] px-1.5 py-3">Date & Time</th>
-                  <th className="w-[10%] px-1.5 py-3">Status</th>
-                  <th className="w-[15%] px-1.5 py-3">Donor</th>
-                  <th className="w-[22%] px-1.5 py-3">Actions</th>
+                  <th className="w-[13%] px-2 py-3">Recipient</th>
+                  <th className="w-[17%] px-2 py-3">Location</th>
+                  <th className="w-[8%] px-2 py-3">Blood</th>
+                  <th className="w-[15%] px-2 py-3">Date & Time</th>
+                  <th className="w-[10%] px-2 py-3">Status</th>
+                  <th className="w-[15%] px-2 py-3">Donor</th>
+                  <th className="w-[22%] px-2 py-3">Actions</th>
                 </tr>
               </thead>
 
@@ -495,31 +495,31 @@ export default function MyDonationRequestsPage() {
                     key={request._id}
                     className="transition hover:bg-gray-50"
                   >
-                    <td className="break-words px-1.5 py-3 text-xs font-medium text-gray-800">
+                    <td className="break-words px-2 py-3 text-xs font-medium text-gray-800">
                       {request.recipientName}
                     </td>
 
-                    <td className="px-1.5 py-3 text-xs text-gray-600">
-                      <div className="flex items-start gap-1">
+                    <td className="px-2 py-3 text-xs text-gray-600">
+                      <div className="flex min-w-0 items-start gap-1">
                         <MapPin
                           size={12}
                           className="mt-0.5 shrink-0 text-red-500"
                         />
 
-                        <span className="break-words leading-4">
+                        <span className="min-w-0 break-words leading-4">
                           {request.recipientDistrict},{" "}
                           {request.recipientUpazila}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-1.5 py-3">
+                    <td className="px-2 py-3">
                       <span className="inline-block rounded-md bg-red-50 px-1.5 py-1 text-xs font-bold text-red-600">
                         {request.bloodGroup}
                       </span>
                     </td>
 
-                    <td className="px-1.5 py-3 text-xs text-gray-600">
+                    <td className="px-2 py-3 text-xs text-gray-600">
                       <div className="flex items-start gap-1">
                         <CalendarDays
                           size={11}
@@ -543,7 +543,7 @@ export default function MyDonationRequestsPage() {
                       </div>
                     </td>
 
-                    <td className="px-1.5 py-3">
+                    <td className="px-2 py-3">
                       <span
                         className={`inline-block rounded-full px-2 py-1 text-[10px] font-semibold capitalize ${
                           statusStyles[request.status] ||
@@ -554,7 +554,7 @@ export default function MyDonationRequestsPage() {
                       </span>
                     </td>
 
-                    <td className="break-words px-1.5 py-3 text-xs">
+                    <td className="break-words px-2 py-3 text-xs">
                       {request.status === "inprogress" &&
                       request.donorName &&
                       request.donorEmail ? (
@@ -574,7 +574,7 @@ export default function MyDonationRequestsPage() {
                       )}
                     </td>
 
-                    <td className="px-1.5 py-3">
+                    <td className="px-2 py-3">
                       <ActionButtons request={request} />
                     </td>
                   </tr>
@@ -719,7 +719,7 @@ export default function MyDonationRequestsPage() {
 
       {/* Update Modal */}
       {editingRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <div>
@@ -743,7 +743,7 @@ export default function MyDonationRequestsPage() {
             </div>
 
             <form onSubmit={handleUpdate}>
-              <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
+              <div className="space-y-5 p-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {(
                     [

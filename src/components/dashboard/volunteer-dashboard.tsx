@@ -476,8 +476,7 @@ export function VolunteerDashboard({
         ))}
       </div>
 
-      {/* My Funding Contributions */}
-      <FundingHistoryCard fundings={data.recentFundings ?? []} />
+  
 
       {/* Recent Donation Requests */}
       <div className="grid grid-cols-1 gap-5">

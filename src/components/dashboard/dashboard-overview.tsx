@@ -228,8 +228,15 @@ function buildStatCards(
         title: "Total Fund",
         value: formatCurrency(Number(stats.totalFunding) || 0),
         icon: HandCoins,
-        description: "Total funding received",
+        description: "All user funding received",
         background: "linear-gradient(135deg, #f97316 0%, #d97706 100%)",
+      },
+      {
+        title: "Total Contributions",
+        value: stats.totalContributions ?? 0,
+        icon: HeartHandshake,
+        description: "Completed funding records",
+        background: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
       },
     ];
   }
@@ -401,12 +408,9 @@ function DashboardOverviewSkeleton({
         <Skeleton className="h-9 w-28 rounded-lg" />
       </div>
 
-      <div className="flex w-full gap-4 overflow-x-auto pb-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: statCount }).map((_, index) => (
-          <Skeleton
-            key={index}
-            className="h-[130px] w-[220px] min-w-[220px] shrink-0 rounded-xl"
-          />
+          <Skeleton key={index} className="h-[130px] w-full rounded-xl" />
         ))}
       </div>
 
@@ -861,27 +865,12 @@ export function DashboardOverview({
         </div>
       )}
 
-      {/* Static Cards - Horizontal Scroll */}
+      {/* Static Cards - Responsive Grid (no horizontal scrollbar) */}
 
-      <div className="block w-full min-w-0">
-        <div
-          className="flex w-full flex-nowrap items-stretch gap-4 overflow-x-auto overflow-y-hidden pb-4"
-          style={{
-            WebkitOverflowScrolling: "touch",
-            scrollbarWidth: "thin",
-            columnGap: "1rem",
-            paddingBottom: "1rem",
-          }}
-        >
-          {statCards.map((card) => (
-            <div
-              key={card.title}
-              className="w-[220px] min-w-[220px] max-w-[220px] flex-none"
-            >
-              <RoleStatCard card={card} />
-            </div>
-          ))}
-        </div>
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {statCards.map((card) => (
+          <RoleStatCard key={card.title} card={card} />
+        ))}
       </div>
 
       {/* Recent Donation Requests */}

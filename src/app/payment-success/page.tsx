@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { io } from "next/cache";
+import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/lib/mongodb";
@@ -20,11 +22,40 @@ function formatCurrency(amount: number, currency = "BDT") {
   }).format(amount);
 }
 
-export default async function PaymentSuccessPage({
+export default function PaymentSuccessPage({
   searchParams,
 }: {
   searchParams: Promise<{ session_id?: string }>;
 }) {
+  return (
+    <Suspense fallback={<PaymentStatusFallback />}>
+      <PaymentSuccessContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function PaymentStatusFallback() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-12">
+      <Card className="w-full max-w-lg border-gray-200/80 shadow-sm">
+        <CardContent className="flex flex-col items-center p-8 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+          <p className="mt-4 text-sm text-gray-500">
+            Verifying your payment...
+          </p>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
+
+async function PaymentSuccessContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  await io();
+
   const { session_id } = await searchParams;
   let payment: PaymentRecord | null = null;
   let paid = false;
@@ -121,17 +152,17 @@ export default async function PaymentSuccessPage({
           )}
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/dashboard/payments">
+            <Link href="/dashboard/funding">
               <Button className="w-full bg-red-600 hover:bg-red-700 sm:w-auto">
-                View My Payments
+                View Funding
               </Button>
             </Link>
-            <Link href="/dashboard/funding">
+            <Link href="/dashboard">
               <Button
                 variant="outline"
                 className="w-full sm:w-auto"
               >
-                Back to Funding
+                Back to Dashboard
               </Button>
             </Link>
           </div>
