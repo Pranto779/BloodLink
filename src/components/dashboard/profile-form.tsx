@@ -12,44 +12,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { updateProfile } from "@/services/profile.service";
+import { uploadImage } from "@/services/upload.service";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 const MAX_IMAGE_SIZE_MB = 5;
-const AVATAR_DIMENSION = 512;
-
-async function fileToAvatarDataUrl(file: File): Promise<string> {
-  const objectUrl = URL.createObjectURL(file);
-
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("Could not read this image"));
-      image.src = objectUrl;
-    });
-
-    const scale = Math.min(1, AVATAR_DIMENSION / Math.max(img.width, img.height));
-    const width = Math.max(1, Math.round(img.width * scale));
-    const height = Math.max(1, Math.round(img.height * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Could not process this image");
-
-    ctx.drawImage(img, 0, 0, width, height);
-
-    const webp = canvas.toDataURL("image/webp", 0.85);
-    if (webp.startsWith("data:image/webp")) return webp;
-
-    return canvas.toDataURL("image/jpeg", 0.85);
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 export interface ProfileFormValues {
   name: string;
@@ -105,7 +72,7 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
 
     try {
       setImageUploading(true);
-      const image = await fileToAvatarDataUrl(file);
+      const image = await uploadImage(file);
 
       const res = await updateProfile({ image });
       const json = (await res.json()) as {

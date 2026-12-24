@@ -3,6 +3,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
   type ChangeEvent,
@@ -16,6 +17,7 @@ import {
   getRegistrationDistricts,
   getRegistrationUpazilas,
 } from "@/services/locations.service";
+import { uploadImage } from "@/services/upload.service";
 
 import {
   User,
@@ -31,6 +33,8 @@ import {
   ShieldCheck,
   Camera,
   CheckCircle2,
+  Trash2,
+  Loader2,
 } from "lucide-react";
 
 // ================= INTERFACES =================
@@ -104,6 +108,8 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // ================= LOAD LOCATIONS =================
 
@@ -231,6 +237,54 @@ export default function RegisterPage() {
     setSuccess("");
   };
 
+  // ================= AVATAR UPLOAD (IMGBB) =================
+
+  const handleAvatarChange = async (
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      const message = "Please choose an image file.";
+      setError(message);
+      toast.error("Invalid File", { description: message });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      const message = "Avatar image must be smaller than 5 MB.";
+      setError(message);
+      toast.error("Image Too Large", { description: message });
+      return;
+    }
+
+    setAvatarUploading(true);
+    setError("");
+    setSuccess("");
+
+    const toastId = toast.loading("Uploading avatar image...");
+
+    try {
+      const url = await uploadImage(file);
+
+      setFormData((prev) => ({ ...prev, avatar: url }));
+
+      toast.dismiss(toastId);
+      toast.success("Avatar uploaded successfully");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to upload avatar.";
+
+      setError(message);
+      toast.dismiss(toastId);
+      toast.error("Upload Failed", { description: message });
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
+
   // ================= VALIDATION =================
 
   const validateForm = (): string | null => {
@@ -246,7 +300,7 @@ export default function RegisterPage() {
       formData.avatar &&
       !/^https?:\/\/.+/i.test(formData.avatar)
     ) {
-      return "Please enter a valid avatar URL.";
+      return "Please upload a valid avatar image.";
     }
 
     if (!formData.bloodGroup) {
@@ -278,6 +332,13 @@ export default function RegisterPage() {
     e.preventDefault();
 
     if (isSubmitting) return;
+
+    if (avatarUploading) {
+      const message = "Please wait for the avatar upload to finish.";
+      setError(message);
+      toast.error("Upload In Progress", { description: message });
+      return;
+    }
 
     setError("");
     setSuccess("");
@@ -665,22 +726,75 @@ export default function RegisterPage() {
 
                 <div>
                   <label className={labelClass}>
-                    Avatar Image URL
+                    Avatar Image
                   </label>
 
-                  <div className="relative">
-                    <Camera
-                      size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                    />
+                  <div className="flex items-center gap-4 rounded-xl border border-[#333333] bg-[#222222] p-4">
+                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#444444] bg-[#2b2b2b]">
+                      {formData.avatar ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={formData.avatar}
+                          alt="Avatar preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Camera size={24} className="text-gray-500" />
+                      )}
+
+                      {avatarUploading && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
+                          <Loader2 size={20} className="animate-spin" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-gray-200">
+                        {avatarUploading
+                          ? "Uploading..."
+                          : formData.avatar
+                            ? "Image uploaded"
+                            : "No image selected"}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        PNG, JPG, WebP or GIF. Max 5 MB.
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => avatarInputRef.current?.click()}
+                          disabled={avatarUploading}
+                          className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {formData.avatar ? "Change Image" : "Upload Image"}
+                        </button>
+
+                        {formData.avatar && !avatarUploading && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                avatar: "",
+                              }))
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-medium text-gray-400 transition hover:text-red-500"
+                          >
+                            <Trash2 size={13} />
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
 
                     <input
-                      type="url"
-                      name="avatar"
-                      value={formData.avatar}
-                      onChange={handleChange}
-                      placeholder="https://example.com/avatar.jpg"
-                      className={inputClass}
+                      ref={avatarInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={handleAvatarChange}
+                      className="hidden"
                     />
                   </div>
                 </div>
