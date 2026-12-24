@@ -26,6 +26,7 @@ const navLinks = [
   { name: "Home", href: "/" },
   { name: "Donation Requests", href: "/donation-requests" },
   { name: "Search Donors", href: "/search" },
+  { name: "Funding", href: "/dashboard/funding" },
 ];
 
 const roleConfig = {

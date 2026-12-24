@@ -109,3 +109,70 @@ export async function updatePaymentStatus(
     { $set: { paymentStatus: status, updatedAt: new Date() } }
   );
 }
+
+/**
+ * Handles a user returning from an abandoned Stripe Checkout session.
+ * Expires an open session so it can no longer be paid and marks the pending
+ * payment as canceled. If Stripe reports the session was already paid, the
+ * payment is fulfilled instead so a completed payment is never lost.
+ */
+export async function cancelPendingPayment(stripeSessionId: string): Promise<{
+  payment: ReturnType<typeof mapPayment> | null;
+  paid: boolean;
+}> {
+  const payments = db.collection("payments");
+  const existing = await payments.findOne({ stripeSessionId });
+
+  if (!existing) {
+    return { payment: null, paid: false };
+  }
+
+  if (existing.paymentStatus === "paid") {
+    return { payment: mapPayment(existing), paid: true };
+  }
+
+  try {
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(stripeSessionId);
+
+    if (
+      session.payment_status === "paid" ||
+      session.payment_status === "no_payment_required"
+    ) {
+      const paymentIntentId =
+        typeof session.payment_intent === "string"
+          ? session.payment_intent
+          : session.payment_intent?.id ?? null;
+
+      const fulfilled = await fulfillPayment(stripeSessionId, paymentIntentId);
+
+      return {
+        payment: fulfilled ? mapPayment(fulfilled) : null,
+        paid: true,
+      };
+    }
+
+    if (session.status === "open") {
+      await stripe.checkout.sessions.expire(stripeSessionId);
+    }
+  } catch (error) {
+    console.error("Stripe cancel verification error:", error);
+  }
+
+  await payments.updateOne(
+    { stripeSessionId, paymentStatus: "pending" },
+    {
+      $set: {
+        paymentStatus: "canceled",
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  const finalPayment = await payments.findOne({ stripeSessionId });
+
+  return {
+    payment: finalPayment ? mapPayment(finalPayment) : null,
+    paid: finalPayment?.paymentStatus === "paid",
+  };
+}

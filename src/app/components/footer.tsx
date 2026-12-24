@@ -8,7 +8,7 @@ const quickLinks = [
   { name: "Donation Requests", href: "/donation-requests" },
   { name: "Search Donors", href: "/search" },
   { name: "AI Assistant", href: "/ai-assistant" },
-  { name: "Funding", href: "/funding" },
+  { name: "Funding", href: "/dashboard/funding" },
 ];
 
 const supportLinks = [

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Loader2, SendHorizonal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ChatInputProps {
   value: string;
@@ -10,6 +11,7 @@ interface ChatInputProps {
   onSend: () => void;
   loading?: boolean;
   disabled?: boolean;
+  compact?: boolean;
 }
 
 export function ChatInput({
@@ -18,6 +20,7 @@ export function ChatInput({
   onSend,
   loading = false,
   disabled = false,
+  compact = false,
 }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -47,9 +50,17 @@ export function ChatInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="shrink-0 border-t border-border/80 bg-card px-2.5 py-2"
+      className={cn(
+        "shrink-0 border-t border-red-100/80 bg-white dark:border-red-950/50 dark:bg-card",
+        compact ? "px-2.5 py-2" : "px-4 py-3 sm:px-5",
+      )}
     >
-      <div className="flex items-end gap-1.5">
+      <div
+        className={cn(
+          "flex items-end rounded-2xl border border-red-100/80 bg-[#FFF8F8] shadow-[inset_0_1px_2px_rgba(24,24,27,0.02)] transition-all focus-within:border-red-300 focus-within:ring-2 focus-within:ring-red-500/10 dark:border-red-900/50 dark:bg-muted/30 dark:focus-within:border-red-700",
+          compact ? "gap-1.5 px-2 py-1.5" : "gap-2 px-3 py-2",
+        )}
+      >
         <textarea
           ref={textareaRef}
           value={value}
@@ -58,20 +69,30 @@ export function ChatInput({
           rows={1}
           disabled={disabled}
           placeholder="Reply to BloodLink AI..."
-          className="max-h-[72px] min-h-[32px] min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 text-xs text-zinc-900 outline-none placeholder:text-muted-foreground disabled:opacity-60 dark:text-zinc-100"
+          className={cn(
+            "max-h-[72px] min-w-0 flex-1 resize-none bg-transparent py-1 text-zinc-900 outline-none placeholder:text-muted-foreground disabled:opacity-60 dark:text-zinc-100",
+            compact ? "min-h-[30px] text-xs" : "min-h-[36px] text-sm",
+          )}
         />
 
         <Button
           type="submit"
           disabled={!canSend}
           size="icon"
-          className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-[#DC2626] to-[#B91C1C] shadow-sm shadow-red-600/20 hover:opacity-95 disabled:from-red-300 disabled:to-red-300 disabled:opacity-60 dark:disabled:from-red-900 dark:disabled:to-red-900"
+          className={cn(
+            "shrink-0 bg-gradient-to-br from-[#DC2626] to-[#B91C1C] shadow-sm shadow-red-600/20 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-red-600/25 disabled:translate-y-0 disabled:from-red-300 disabled:to-red-300 disabled:opacity-60 disabled:shadow-none dark:disabled:from-red-900 dark:disabled:to-red-900",
+            compact ? "h-8 w-8 rounded-full" : "h-9 w-9 rounded-xl",
+          )}
           aria-label="Send message"
         >
           {loading ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
+            <Loader2
+              className={cn("animate-spin", compact ? "h-3 w-3" : "h-4 w-4")}
+            />
           ) : (
-            <SendHorizonal className="h-3 w-3" />
+            <SendHorizonal
+              className={compact ? "h-3 w-3" : "h-4 w-4"}
+            />
           )}
         </Button>
       </div>

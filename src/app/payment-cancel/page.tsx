@@ -1,16 +1,26 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { io } from "next/cache";
 import { Loader2, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { db } from "@/lib/mongodb";
+import { cancelPendingPayment } from "@/lib/stripe";
+import type { PaymentRecord } from "@/types/payment";
 
 export const instant = false;
 
 export const metadata = {
   title: "Payment Canceled | BloodLink",
 };
+
+function formatCurrency(amount: number, currency = "BDT") {
+  return new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
 
 export default function PaymentCancelPage({
   searchParams,
@@ -49,21 +59,21 @@ async function PaymentCancelContent({
   await io();
 
   const { session_id } = await searchParams;
+  let payment: PaymentRecord | null = null;
+  let paid = false;
 
   if (session_id) {
     try {
-      await db.collection("payments").updateOne(
-        { stripeSessionId: session_id, paymentStatus: "pending" },
-        {
-          $set: {
-            paymentStatus: "canceled",
-            updatedAt: new Date(),
-          },
-        }
-      );
+      const result = await cancelPendingPayment(session_id);
+      payment = result.payment;
+      paid = result.paid;
     } catch (error) {
       console.error("Payment cancel update error:", error);
     }
+  }
+
+  if (paid && session_id) {
+    redirect(`/payment-success?session_id=${encodeURIComponent(session_id)}`);
   }
 
   return (
@@ -89,18 +99,59 @@ async function PaymentCancelContent({
             again any time from the funding page.
           </p>
 
+          {payment && (
+            <div className="mt-6 space-y-3 rounded-2xl border border-border/90 bg-muted/40 p-4 text-left text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground">Amount</span>
+                <span className="font-bold text-zinc-900 dark:text-white">
+                  {formatCurrency(payment.amount, payment.currency)}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-3">
+                <span className="text-muted-foreground">Status</span>
+                <span className="font-bold capitalize text-amber-600 dark:text-amber-300">
+                  {payment.paymentStatus}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-3">
+                <span className="text-muted-foreground">Reference</span>
+                <span className="max-w-56 truncate font-mono text-xs text-zinc-600 dark:text-zinc-300">
+                  {payment.stripeSessionId}
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/dashboard/funding" className="w-full sm:w-auto">
-              <Button className="w-full sm:w-auto">
-                Try Again
-              </Button>
+            <Link
+              href="/dashboard/funding"
+              className={buttonVariants({ className: "w-full sm:w-auto" })}
+            >
+              Try Again
             </Link>
-            <Link href="/dashboard" className="w-full sm:w-auto">
-              <Button variant="outline" className="w-full sm:w-auto">
-                Back to Dashboard
-              </Button>
+
+            <Link
+              href="/dashboard"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              Back to Dashboard
             </Link>
           </div>
+
+          <p className="mt-5 text-xs text-muted-foreground">
+            Need help?{" "}
+            <Link
+              href="/contact"
+              className="font-semibold text-[#B91C1C] underline-offset-4 hover:underline dark:text-red-300"
+            >
+              Contact Support
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </main>

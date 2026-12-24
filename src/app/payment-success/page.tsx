@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/lib/mongodb";
 import { fulfillPayment, getStripe, mapPayment } from "@/lib/stripe";
@@ -160,18 +160,21 @@ async function PaymentSuccessContent({
           )}
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/dashboard/funding" className="w-full sm:w-auto">
-              <Button className="w-full sm:w-auto">
-                View Funding
-              </Button>
+            <Link
+              href="/dashboard/funding"
+              className={buttonVariants({ className: "w-full sm:w-auto" })}
+            >
+              View Funding
             </Link>
-            <Link href="/dashboard" className="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                className="w-full sm:w-auto"
-              >
-                Back to Dashboard
-              </Button>
+
+            <Link
+              href="/dashboard"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              Back to Dashboard
             </Link>
           </div>
         </CardContent>

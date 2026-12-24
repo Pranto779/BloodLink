@@ -8,6 +8,36 @@ import {
   getStripe,
 } from "@/lib/stripe";
 
+function getAppOrigin(request: Request): string {
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host = forwardedHost || request.headers.get("host")?.trim();
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+
+  if (host) {
+    const isLocalHost =
+      /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host);
+    const proto = forwardedProto || (isLocalHost ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+
+  const configured = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.BETTER_AUTH_URL ||
+    ""
+  )
+    .split("#")[0]
+    .trim()
+    .replace(/\/$/, "");
+
+  return configured || new URL(request.url).origin;
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
 
@@ -62,9 +92,7 @@ export async function POST(request: Request) {
   try {
     const stripe = getStripe();
 
-    const origin =
-      process.env.BETTER_AUTH_URL?.replace(/\/$/, "") ||
-      new URL(request.url).origin;
+    const origin = getAppOrigin(request);
 
     const metadata = {
       donorId: user.id,

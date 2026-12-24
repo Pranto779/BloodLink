@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type ReactNode } from "react";
-import { Bot } from "lucide-react";
+import { BloodLinkAIIcon } from "@/components/ai/BloodLinkAIIcon";
 import type { AIMessage } from "@/types/ai";
 
 interface ChatMessageProps {
@@ -76,7 +76,7 @@ function MarkdownContent({ content }: { content: string }) {
       blocks.push(
         <pre
           key={`code-${index}`}
-          className="my-2 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-[12px] leading-5 text-zinc-100"
+          className="my-2 overflow-x-auto rounded-xl border border-zinc-800 bg-[#18181B] p-3 text-[12px] leading-5 text-zinc-100"
         >
           <code>{codeLines.join("\n")}</code>
         </pre>,
@@ -119,7 +119,7 @@ function MarkdownContent({ content }: { content: string }) {
         index += 1;
       }
       blocks.push(
-        <ul key={`ul-${index}`} className="my-1.5 list-disc space-y-1 pl-4 marker:text-red-500">
+        <ul key={`ul-${index}`} className="my-1.5 list-disc space-y-1 pl-4 marker:text-[#DC2626]">
           {items.map((item, i) => (
             <li key={i}>{renderInline(item)}</li>
           ))}
@@ -135,7 +135,7 @@ function MarkdownContent({ content }: { content: string }) {
         index += 1;
       }
       blocks.push(
-        <ol key={`ol-${index}`} className="my-1.5 list-decimal space-y-1 pl-4 marker:text-red-600 marker:font-semibold">
+        <ol key={`ol-${index}`} className="my-1.5 list-decimal space-y-1 pl-4 marker:font-semibold marker:text-[#B91C1C] dark:marker:text-red-300">
           {items.map((item, i) => (
             <li key={i}>{renderInline(item)}</li>
           ))}
@@ -179,11 +179,11 @@ export function ChatMessage({ message }: ChatMessageProps) {
   if (isUser) {
     return (
       <div className="flex w-full min-w-0 flex-col items-end">
-        <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#DC2626] to-[#B91C1C] px-2.5 py-2 text-xs leading-5 text-white shadow-sm shadow-red-200/60 dark:shadow-red-950/40">
+        <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#DC2626] to-[#B91C1C] px-3 py-2 text-xs leading-5 text-white shadow-md shadow-red-600/20 ring-1 ring-white/10">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
         {time && (
-          <span className="mt-0.5 mr-1 text-[9px] font-medium text-muted-foreground">
+          <span className="mt-1 mr-1 text-[9px] font-medium text-muted-foreground">
             {time}
           </span>
         )}
@@ -192,14 +192,14 @@ export function ChatMessage({ message }: ChatMessageProps) {
   }
 
   return (
-    <div className="flex w-full min-w-0 items-start gap-1.5">
-      <div className="mt-3.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-sm shadow-red-200/70 dark:shadow-red-950/40">
-        <Bot className="h-3.5 w-3.5" />
+    <div className="flex w-full min-w-0 items-start gap-2">
+      <div className="mt-3.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-sm shadow-red-600/25 ring-2 ring-[#FEE2E2] dark:ring-red-950/60">
+        <BloodLinkAIIcon className="h-[19px] w-[19px] drop-shadow-[0_1px_2px_rgba(127,29,29,0.3)]" />
       </div>
 
       <div className="min-w-0 max-w-[88%]">
-        <div className="mb-0.5 flex items-center gap-1 px-1">
-          <span className="text-[10px] font-bold text-zinc-700 dark:text-zinc-200">
+        <div className="mb-0.5 flex items-center gap-1.5 px-1">
+          <span className="text-[10px] font-extrabold tracking-tight text-[#B91C1C] dark:text-red-300">
             BloodLink AI
           </span>
           {time && (
@@ -207,7 +207,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
           )}
         </div>
 
-        <div className="rounded-2xl rounded-tl-sm border border-border/80 bg-muted/50 px-2.5 py-2 text-xs leading-5 text-zinc-800 shadow-[0_1px_2px_rgba(24,24,27,0.03)] dark:text-zinc-100">
+        <div className="rounded-2xl rounded-tl-sm border border-red-100/80 bg-white px-3 py-2 text-xs leading-5 text-zinc-700 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_10px_26px_-22px_rgba(127,29,29,0.35)] dark:border-border dark:bg-muted/50 dark:text-zinc-100">
           <MarkdownContent content={message.content} />
         </div>
       </div>
