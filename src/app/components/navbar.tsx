@@ -21,6 +21,7 @@ import {
 import { useSession, signOut } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { ThemeToggle } from "./theme-toggle";
+import { LiveClock } from "./live-clock";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -179,30 +180,32 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-white/85 backdrop-blur-xl supports-[backdrop-filter]:bg-white/75 dark:bg-[#18181B]/85 dark:supports-[backdrop-filter]:bg-[#18181B]/75">
       <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link
-          href="/"
-          onClick={closeMenu}
-          className="group flex shrink-0 items-center gap-3"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-md shadow-red-600/25 transition-transform duration-300 group-hover:-translate-y-0.5">
+        <div className="group flex shrink-0 items-center gap-3">
+          <Link
+            href="/"
+            onClick={closeMenu}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-md shadow-red-600/25 transition-transform duration-300 group-hover:-translate-y-0.5"
+          >
             <Droplet
               size={22}
               strokeWidth={2.4}
               fill="white"
               className="text-white"
             />
-          </div>
+          </Link>
 
-          <div>
-            <h1 className="text-[21px] leading-none font-extrabold tracking-tight text-zinc-900 dark:text-white">
-              Blood<span className="text-[#DC2626]">Link</span>
-            </h1>
+          <div className="flex flex-col">
+            <Link href="/" onClick={closeMenu}>
+              <h1 className="text-[21px] leading-none font-extrabold tracking-tight text-zinc-900 dark:text-white">
+                Blood<span className="text-[#DC2626]">Link</span>
+              </h1>
+            </Link>
 
-            <p className="mt-1.5 text-[9px] font-bold tracking-[0.2em] text-zinc-400 uppercase">
-              Save Lives Together
-            </p>
+            <div className="mt-1.5">
+              <LiveClock variant="brand" />
+            </div>
           </div>
-        </Link>
+        </div>
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-1 rounded-full border border-border/70 bg-muted/40 p-1 lg:flex">

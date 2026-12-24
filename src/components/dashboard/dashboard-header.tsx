@@ -4,6 +4,7 @@ import { Menu, Droplet } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/app/components/theme-toggle";
+import { LiveClock } from "@/app/components/live-clock";
 
 interface DashboardHeaderProps {
   onMenuClick: () => void;
@@ -45,8 +46,11 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
               {title}
             </h1>
           </div>
+          <div className="mt-1 lg:hidden">
+            <LiveClock variant="inline" />
+          </div>
           {description ? (
-            <p className="mt-0.5 hidden truncate text-xs text-muted-foreground sm:block sm:text-[13px]">{description}</p>
+            <p className="mt-0.5 hidden truncate text-xs text-muted-foreground lg:block lg:text-[13px]">{description}</p>
           ) : null}
         </div>
 
@@ -56,6 +60,9 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 sm:border-l sm:border-border/80 sm:pl-4">
+          <div className="hidden lg:flex">
+            <LiveClock variant="pill" />
+          </div>
           <ThemeToggle />
           <div className="hidden text-right sm:block">
             <p className="max-w-[140px] truncate text-[13px] font-bold text-zinc-900 dark:text-white">{user.name}</p>
