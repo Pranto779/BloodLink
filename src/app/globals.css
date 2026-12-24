@@ -203,3 +203,138 @@
 .dark [class~="hover:bg-red-50/80"]:hover {
   background-color: color-mix(in oklab, #ef4444 20%, transparent);
 }
+
+/* Dark-mode compatibility for slate utility classes */
+.dark .bg-slate-50,
+.dark .bg-slate-100,
+.dark .bg-slate-200 {
+  background-color: var(--muted);
+}
+
+.dark [class~="hover:bg-slate-50"]:hover,
+.dark [class~="hover:bg-slate-100"]:hover {
+  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: var(--border);
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: var(--foreground);
+}
+
+.dark .text-slate-700 {
+  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+}
+
+.dark .text-slate-600 {
+  color: color-mix(in oklab, var(--foreground) 72%, transparent);
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: var(--muted-foreground);
+}
+
+/* Dark-mode compatibility for colored light utility classes */
+.dark .bg-blue-50,
+.dark .bg-purple-50,
+.dark .bg-emerald-50,
+.dark .bg-green-50,
+.dark .bg-rose-50,
+.dark .bg-amber-50,
+.dark .bg-yellow-50 {
+  background-color: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+.dark [class~="hover:border-red-200"]:hover {
+  border-color: color-mix(in oklab, #ef4444 40%, transparent);
+}
+
+.dark .bg-red-100,
+.dark .bg-rose-100 {
+  background-color: color-mix(in oklab, #ef4444 18%, transparent);
+}
+
+.dark .bg-blue-100 {
+  background-color: color-mix(in oklab, #3b82f6 18%, transparent);
+}
+
+.dark .bg-yellow-100,
+.dark .bg-amber-100 {
+  background-color: color-mix(in oklab, #f59e0b 18%, transparent);
+}
+
+.dark .bg-green-100,
+.dark .bg-emerald-100 {
+  background-color: color-mix(in oklab, #10b981 18%, transparent);
+}
+
+.dark .bg-purple-100 {
+  background-color: color-mix(in oklab, #a855f7 18%, transparent);
+}
+
+.dark [class~="hover:bg-red-100"]:hover {
+  background-color: color-mix(in oklab, #ef4444 26%, transparent);
+}
+
+.dark [class~="hover:bg-blue-50"]:hover,
+.dark [class~="hover:bg-blue-100"]:hover {
+  background-color: color-mix(in oklab, #3b82f6 22%, transparent);
+}
+
+.dark [class~="hover:bg-yellow-50"]:hover,
+.dark [class~="hover:bg-yellow-100"]:hover,
+.dark [class~="hover:bg-amber-50"]:hover {
+  background-color: color-mix(in oklab, #f59e0b 22%, transparent);
+}
+
+.dark [class~="hover:bg-green-50"]:hover,
+.dark [class~="hover:bg-green-100"]:hover {
+  background-color: color-mix(in oklab, #10b981 22%, transparent);
+}
+
+.dark .border-rose-200,
+.dark .border-amber-200,
+.dark .border-blue-200,
+.dark .border-green-200,
+.dark .border-emerald-200,
+.dark .border-purple-200 {
+  border-color: color-mix(in oklab, currentColor 30%, transparent);
+}
+
+.dark .text-rose-700,
+.dark .text-rose-600 {
+  color: #fda4af;
+}
+
+.dark .text-amber-700,
+.dark .text-amber-600 {
+  color: #fcd34d;
+}
+
+.dark .text-blue-700,
+.dark .text-blue-600 {
+  color: #93c5fd;
+}
+
+.dark .text-green-700,
+.dark .text-green-600,
+.dark .text-emerald-700,
+.dark .text-emerald-600 {
+  color: #6ee7b7;
+}
+
+.dark .text-purple-700,
+.dark .text-purple-600 {
+  color: #d8b4fe;
+}
+
+.dark .text-yellow-700,
+.dark .text-yellow-600 {
+  color: #fde047;
+}

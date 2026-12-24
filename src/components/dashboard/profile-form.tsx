@@ -1,9 +1,9 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Save, Pencil, X, Mail, MapPin, Droplet, User as UserIcon } from "lucide-react";
+import { Save, Pencil, X, Mail, MapPin, Droplet, User as UserIcon, Camera, Trash2, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,42 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { updateProfile } from "@/services/profile.service";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const MAX_IMAGE_SIZE_MB = 5;
+const AVATAR_DIMENSION = 512;
+
+async function fileToAvatarDataUrl(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Could not read this image"));
+      image.src = objectUrl;
+    });
+
+    const scale = Math.min(1, AVATAR_DIMENSION / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Could not process this image");
+
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const webp = canvas.toDataURL("image/webp", 0.85);
+    if (webp.startsWith("data:image/webp")) return webp;
+
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 export interface ProfileFormValues {
   name: string;
@@ -30,6 +66,8 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [profile, setProfile] = useState<ProfileFormValues>(initialValues);
   const [values, setValues] = useState({
     name: initialValues.name ?? "",
@@ -48,6 +86,65 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
       upazila: profile.upazila ?? "",
     });
     setEditing(false);
+  };
+
+  const handleImageSelect = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
+      toast.error(`Image must be smaller than ${MAX_IMAGE_SIZE_MB} MB`);
+      return;
+    }
+
+    try {
+      setImageUploading(true);
+      const image = await fileToAvatarDataUrl(file);
+
+      const res = await updateProfile({ image });
+      const json = (await res.json()) as {
+        user?: Partial<ProfileFormValues>;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(json.error || "Failed to update photo");
+
+      setProfile((current) => ({
+        ...current,
+        image: json.user?.image ?? image,
+      }));
+      toast.success("Profile photo updated successfully");
+      router.refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to update photo");
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const handleImageRemove = async () => {
+    try {
+      setImageUploading(true);
+      const res = await updateProfile({ image: null });
+      const json = (await res.json()) as {
+        user?: Partial<ProfileFormValues>;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(json.error || "Failed to remove photo");
+
+      setProfile((current) => ({ ...current, image: null }));
+      toast.success("Profile photo removed");
+      router.refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to remove photo");
+    } finally {
+      setImageUploading(false);
+    }
   };
 
   const handleSave = async () => {
@@ -101,10 +198,58 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
       <Card className="border-gray-200/80 shadow-sm xl:col-span-1">
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center">
-            <Avatar className="h-24 w-24 border-4 border-red-50">
-              <AvatarImage src={profile.image ?? undefined} alt={profile.name} />
-              <AvatarFallback className="bg-red-50 text-2xl font-bold text-red-700">{initial}</AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-24 w-24 border-4 border-red-50">
+                <AvatarImage src={profile.image ?? undefined} alt={profile.name} />
+                <AvatarFallback className="bg-red-50 text-2xl font-bold text-red-700">{initial}</AvatarFallback>
+              </Avatar>
+              {imageUploading && (
+                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white">
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={imageUploading}
+                aria-label="Change profile photo"
+                title="Change profile photo"
+                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-red-600 text-white shadow-sm transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleImageSelect}
+                className="hidden"
+              />
+            </div>
+            <div className="mt-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={imageUploading}
+                className="text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-60"
+              >
+                {imageUploading ? "Uploading..." : "Change Photo"}
+              </button>
+              {profile.image && !imageUploading && (
+                <>
+                  <span className="text-xs text-gray-300">|</span>
+                  <button
+                    type="button"
+                    onClick={handleImageRemove}
+                    disabled={imageUploading}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-red-600 disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Remove
+                  </button>
+                </>
+              )}
+            </div>
             <h2 className="mt-4 text-xl font-semibold text-gray-900">{profile.name}</h2>
             <p className="mt-1 text-sm text-gray-500">{profile.email}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">

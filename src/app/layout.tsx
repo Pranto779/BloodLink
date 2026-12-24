@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/navbar";
 import { ThemeProvider } from "./components/theme-provider";
-import { Toaster } from "sonner";
+import { ThemeToaster } from "./components/theme-toaster";
 import Footer from "./components/footer";
 
 
@@ -42,13 +42,7 @@ export default function RootLayout({
 
           {children}
 
-          <Toaster
-            position="top-right"
-            richColors
-            closeButton
-            duration={3000}
-            theme="dark"
-          />
+          <ThemeToaster />
           <Suspense fallback={null}>
             <Footer/>
           </Suspense>

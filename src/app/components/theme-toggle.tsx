@@ -1,20 +1,28 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
+  const pendingThemeRef = useRef<"light" | "dark" | null>(null);
+
+  useEffect(() => {
+    pendingThemeRef.current = null;
+  }, [resolvedTheme]);
 
   const handleToggle = () => {
     const isDark =
-      resolvedTheme === "dark" ||
-      (!resolvedTheme &&
+      (pendingThemeRef.current ?? resolvedTheme) === "dark" ||
+      (!(pendingThemeRef.current ?? resolvedTheme) &&
         typeof document !== "undefined" &&
         document.documentElement.classList.contains("dark"));
 
-    setTheme(isDark ? "light" : "dark");
+    const nextTheme = isDark ? "light" : "dark";
+    pendingThemeRef.current = nextTheme;
+    setTheme(nextTheme);
   };
 
   return (
