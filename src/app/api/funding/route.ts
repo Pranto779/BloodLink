@@ -6,27 +6,40 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const filter =
+    user.role === "admin"
+      ? {}
+      : { $or: [{ donorId: user.id }, { donorEmail: user.email }] };
+
   const items = await db
     .collection("fundings")
-    .find({})
+    .find(filter)
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
 
-  const total = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const total = items
+    .filter((item) => String(item.paymentStatus ?? "paid").toLowerCase() === "paid")
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-  return NextResponse.json({
-    total,
-    fundings: items.map((item) => ({
-      _id: String(item._id),
-      donorName: item.donorName ?? "",
-      donorEmail: item.donorEmail ?? "",
-      amount: Number(item.amount) || 0,
-      currency: item.currency ?? "BDT",
-      paymentStatus: item.paymentStatus ?? "paid",
-      createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : (item.createdAt ?? null),
-    })),
-  });
+  return NextResponse.json(
+    {
+      total,
+      fundings: items.map((item) => ({
+        _id: String(item._id),
+        donorName: item.donorName ?? "",
+        donorEmail: item.donorEmail ?? "",
+        amount: Number(item.amount) || 0,
+        currency: item.currency ?? "BDT",
+        paymentStatus: item.paymentStatus ?? "paid",
+        createdAt:
+          item.createdAt instanceof Date
+            ? item.createdAt.toISOString()
+            : (item.createdAt ?? null),
+      })),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {

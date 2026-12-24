@@ -15,6 +15,7 @@ import {
   Droplet,
   X,
   ChevronRight,
+  CreditCard,
 } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ function getNavItems(role: AppRole): NavItem[] {
   const commonEnd: NavItem[] = [
     { label: "My Profile", href: `${base}/profile`, icon: UserRound },
     { label: "Funding", href: "/dashboard/funding", icon: HandCoins },
+    { label: "Payments", href: "/dashboard/payments", icon: CreditCard },
   ];
 
   if (role === "admin") {

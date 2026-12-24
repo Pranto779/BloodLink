@@ -27,7 +27,7 @@ export interface FundingRecord {
   donorEmail: string;
   amount: number;
   currency: string;
-  paymentStatus: "paid" | "pending" | "failed";
+  paymentStatus: "paid" | "pending" | "failed" | "canceled";
   createdAt: string;
 }
 
@@ -100,5 +100,6 @@ export interface DashboardStatsResponse {
   stats: DashboardStats;
   recentRequests: DashboardRecentRequest[];
   recentUsers: DashboardUser[];
+  recentFundings?: FundingRecord[];
   activities: DashboardActivity[];
 }

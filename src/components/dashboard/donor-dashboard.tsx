@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
+import { FundingHistoryCard } from "@/components/dashboard/funding-history-card";
 import { cn } from "@/lib/utils";
 
 import { getDashboardStats } from "@/services/dashboard.service";
@@ -459,11 +460,13 @@ export function DonorDashboard({
         "bg-blue-50 text-blue-600 ring-blue-100",
     },
     {
-      title: "Fund",
+      title: "My Fund",
       value: formatCurrency(
         Number(stats.totalFunding) || 0,
       ),
-      description: "Total funding contributions",
+      description: `${stats.totalContributions ?? 0} contribution${
+        (stats.totalContributions ?? 0) === 1 ? "" : "s"
+      } made by you`,
       icon: HandCoins,
       iconClassName:
         "bg-emerald-50 text-emerald-600 ring-emerald-100",
@@ -497,12 +500,20 @@ export function DonorDashboard({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {lastUpdated && (
             <span className="text-xs text-gray-400">
               Updated {formatUpdatedAt(lastUpdated)}
             </span>
           )}
+
+          <Link
+            href="/dashboard/funding"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
+          >
+            <HandCoins className="h-4 w-4" />
+            Give Fund
+          </Link>
 
           <Button
             variant="outline"
@@ -555,6 +566,7 @@ export function DonorDashboard({
           />
         ))}
       </div>
+
 
       {/* Recent Donation Requests */}
       <Card className="border-gray-200/80 shadow-sm">

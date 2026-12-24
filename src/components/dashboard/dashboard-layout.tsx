@@ -59,6 +59,9 @@ function getPageMeta(pathname: string): { title: string; description: string } {
   if (pathname.startsWith("/dashboard/funding")) {
     return { title: "Funding", description: "View funding records and support BloodLink." };
   }
+  if (pathname.startsWith("/dashboard/payments")) {
+    return { title: "Payments", description: "Make contributions and track your Stripe payment history." };
+  }
   return { title: "Dashboard", description: "Manage your BloodLink account." };
 }
 

@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Droplet,
   Eye,
+  HeartHandshake,
   X,
   Clock,
   Hospital,
@@ -28,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
+import { FundingHistoryCard } from "@/components/dashboard/funding-history-card";
 import { cn } from "@/lib/utils";
 import { getDashboardStats } from "@/services/dashboard.service";
 
@@ -374,11 +376,18 @@ export function VolunteerDashboard({
       iconClassName: "bg-purple-50 text-purple-600 ring-purple-100",
     },
     {
-      title: "Total Funding",
+      title: "My Fund",
       value: formatCurrency(Number(stats.totalFunding) || 0),
       icon: HandCoins,
-      description: "Contributions received",
+      description: "Your total funding contributions",
       iconClassName: "bg-emerald-50 text-emerald-600 ring-emerald-100",
+    },
+    {
+      title: "My Contributions",
+      value: stats.totalContributions ?? 0,
+      icon: HeartHandshake,
+      description: "Contributions made by you",
+      iconClassName: "bg-pink-50 text-pink-600 ring-pink-100",
     },
   ];
 
@@ -400,12 +409,20 @@ export function VolunteerDashboard({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {lastUpdated ? (
             <span className="text-xs text-gray-400">
               Updated {formatUpdatedAt(lastUpdated)}
             </span>
           ) : null}
+
+          <Link
+            href="/dashboard/funding"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
+          >
+            <HandCoins className="h-4 w-4" />
+            Give Fund
+          </Link>
 
           <Button
             variant="outline"
@@ -446,7 +463,7 @@ export function VolunteerDashboard({
       ) : null}
 
       {/* Statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((card) => (
           <StatCard
             key={card.title}
@@ -458,6 +475,9 @@ export function VolunteerDashboard({
           />
         ))}
       </div>
+
+      {/* My Funding Contributions */}
+      <FundingHistoryCard fundings={data.recentFundings ?? []} />
 
       {/* Recent Donation Requests */}
       <div className="grid grid-cols-1 gap-5">

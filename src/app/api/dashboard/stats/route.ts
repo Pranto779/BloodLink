@@ -5,6 +5,7 @@ import type {
   DashboardActivity,
   DashboardRecentRequest,
   DashboardUser,
+  FundingRecord,
 } from "@/lib/types";
 
 type DonationStatus = "pending" | "inprogress" | "done" | "canceled";
@@ -73,6 +74,44 @@ function mapUser(item: Record<string, unknown>): DashboardUser {
     status: item.status === "blocked" ? "blocked" : "active",
     createdAt: toIso(item.createdAt) ?? undefined,
   };
+}
+
+function mapFunding(item: Record<string, unknown>): FundingRecord {
+  const rawStatus = String(item.paymentStatus ?? "paid").toLowerCase();
+  const paymentStatus: FundingRecord["paymentStatus"] =
+    rawStatus === "pending" ||
+    rawStatus === "failed" ||
+    rawStatus === "canceled"
+      ? rawStatus
+      : "paid";
+
+  return {
+    _id: String(item._id),
+    donorName: String(item.donorName ?? ""),
+    donorEmail: String(item.donorEmail ?? ""),
+    amount: Number(item.amount) || 0,
+    currency: String(item.currency ?? "BDT"),
+    paymentStatus,
+    createdAt: toIso(item.createdAt) ?? "",
+  };
+}
+
+function isPaidFunding(item: Record<string, unknown>): boolean {
+  return String(item.paymentStatus ?? "paid").toLowerCase() === "paid";
+}
+
+function sortFundingNewestFirst(
+  items: Record<string, unknown>[],
+  limit = 10,
+): FundingRecord[] {
+  return items
+    .map(mapFunding)
+    .sort((a, b) => {
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return bTime - aTime;
+    })
+    .slice(0, limit);
 }
 
 function buildRequestActivities(items: Record<string, unknown>[]): DashboardActivity[] {
@@ -182,6 +221,21 @@ export async function GET() {
   const usersCol = db.collection("user");
 
   if (user.role === "admin" || user.role === "volunteer") {
+    const isAdmin = user.role === "admin";
+    const ownFundingFilter = {
+      $or: [{ donorId: user.id }, { donorEmail: user.email }],
+    };
+    const fundingFilter = isAdmin ? {} : ownFundingFilter;
+    const fundingProjection = {
+      amount: 1,
+      donorId: 1,
+      donorName: 1,
+      donorEmail: 1,
+      currency: 1,
+      paymentStatus: 1,
+      createdAt: 1,
+    };
+
     const [
       totalUsers,
       blockedUsers,
@@ -208,15 +262,21 @@ export async function GET() {
       requestsCol.countDocuments({ status: "done" }),
       requestsCol.countDocuments({ status: "canceled" }),
       fundingsCol
-        .find({}, { projection: { amount: 1, donorName: 1, createdAt: 1 } })
+        .find(fundingFilter, { projection: fundingProjection })
+        .sort({ createdAt: -1 })
         .toArray(),
       requestsCol.find({}).sort({ createdAt: -1 }).limit(8).toArray(),
-      user.role === "admin"
+      isAdmin
         ? usersCol.find({}).sort({ createdAt: -1 }).limit(5).toArray()
         : Promise.resolve([]),
     ]);
 
-    const totalFunding = fundings.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const fundingRecords = fundings as Record<string, unknown>[];
+    const paidFundings = fundingRecords.filter(isPaidFunding);
+    const totalFunding = paidFundings.reduce(
+      (sum, item) => sum + (Number(item.amount) || 0),
+      0,
+    );
     const activeUsers = Math.max(totalUsers - blockedUsers, 0);
     const mappedRecentUsers = recentUsers.map((item) =>
       mapUser(item as Record<string, unknown>),
@@ -224,14 +284,16 @@ export async function GET() {
     const requestActivities = buildRequestActivities(
       recentRequests as Record<string, unknown>[],
     );
-    const recentActivities =
-      user.role === "admin"
-        ? latest([
-            ...requestActivities,
-            ...buildUserActivities(mappedRecentUsers),
-            ...buildFundingActivities(fundings as Record<string, unknown>[]),
-          ])
-        : latest(requestActivities);
+    const recentActivities = isAdmin
+      ? latest([
+          ...requestActivities,
+          ...buildUserActivities(mappedRecentUsers),
+          ...buildFundingActivities(fundingRecords),
+        ])
+      : latest([
+          ...requestActivities,
+          ...buildFundingActivities(fundingRecords),
+        ]);
 
     return NextResponse.json(
       {
@@ -244,7 +306,7 @@ export async function GET() {
           totalVolunteers,
           totalAdmins,
           totalFunding,
-          totalContributions: fundings.length,
+          totalContributions: paidFundings.length,
           totalRequests,
           pending,
           inprogress,
@@ -255,6 +317,7 @@ export async function GET() {
           mapRequest(item, true),
         ),
         recentUsers: mappedRecentUsers,
+        recentFundings: sortFundingNewestFirst(fundingRecords),
         activities: recentActivities,
       },
       { headers: { "Cache-Control": "no-store" } },
@@ -279,14 +342,30 @@ export async function GET() {
       donorRequestsCol.countDocuments({ ...donorRequestFilter, status: "canceled" }),
       donorRequestsCol.find(donorRequestFilter).sort({ createdAt: -1 }).limit(3).toArray(),
       fundingsCol
-        .find(donorFundingFilter, { projection: { amount: 1, donorName: 1, createdAt: 1 } })
+        .find(donorFundingFilter, {
+          projection: {
+            amount: 1,
+            donorId: 1,
+            donorName: 1,
+            donorEmail: 1,
+            currency: 1,
+            paymentStatus: 1,
+            createdAt: 1,
+          },
+        })
+        .sort({ createdAt: -1 })
         .toArray(),
     ]);
 
-  const totalFunding = fundings.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const fundingRecords = fundings as Record<string, unknown>[];
+  const paidFundings = fundingRecords.filter(isPaidFunding);
+  const totalFunding = paidFundings.reduce(
+    (sum, item) => sum + (Number(item.amount) || 0),
+    0,
+  );
   const recentActivities = latest([
     ...buildRequestActivities(recentRequests as Record<string, unknown>[]),
-    ...buildFundingActivities(fundings as Record<string, unknown>[]),
+    ...buildFundingActivities(fundingRecords),
   ]);
 
   return NextResponse.json(
@@ -299,12 +378,13 @@ export async function GET() {
         done,
         canceled,
         totalFunding,
-        totalContributions: fundings.length,
+        totalContributions: paidFundings.length,
       },
       recentRequests: (recentRequests as Record<string, unknown>[]).map((item) =>
         mapRequest(item, false),
       ),
       recentUsers: [],
+      recentFundings: sortFundingNewestFirst(fundingRecords),
       activities: recentActivities,
     },
     { headers: { "Cache-Control": "no-store" } },

@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { HandCoins, Plus, HeartHandshake, CreditCard, CalendarDays, BadgeDollarSign } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,8 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { TableLoadingState } from "@/components/dashboard/loading-state";
 import type { FundingRecord } from "@/lib/types";
-import { getFunding, submitFunding } from "@/services/funding.service";
+import { getFunding } from "@/services/funding.service";
+import { CheckoutButton } from "@/components/payment/checkout-button";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(amount);
@@ -37,17 +37,15 @@ export default function FundingClient() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   async function load() {
     try {
-      setLoading(true);
-      setError(null);
       const res = await getFunding();
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load funding data");
       setFundings(json.fundings ?? []);
       setTotal(Number(json.total) || 0);
+      setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load funding data");
     } finally {
@@ -55,28 +53,45 @@ export default function FundingClient() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let active = true;
 
-  const handleSubmit = async () => {
-    const value = Number(amount);
-    if (!Number.isFinite(value) || value <= 0) {
-      toast.error("Please enter a valid amount");
-      return;
-    }
-    try {
-      setSubmitting(true);
-      const res = await submitFunding({ amount: value });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Failed to submit funding");
-      toast.success("Thank you for your contribution!");
-      setOpen(false);
-      setAmount("");
-      await load();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to submit funding");
-    } finally {
-      setSubmitting(false);
-    }
+    getFunding()
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || "Failed to load funding data");
+        }
+        return json as {
+          fundings?: FundingRecord[];
+          total?: number;
+        };
+      })
+      .then((json) => {
+        if (!active) return;
+        setFundings(json.fundings ?? []);
+        setTotal(Number(json.total) || 0);
+        setError(null);
+      })
+      .catch((e) => {
+        if (!active) return;
+        setError(
+          e instanceof Error ? e.message : "Failed to load funding data"
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    void load();
   };
 
   return (
@@ -125,7 +140,7 @@ export default function FundingClient() {
             <TableLoadingState rows={5} cols={4} />
           ) : error ? (
             <div className="p-6">
-              <EmptyState title="Could not load funding data" description={error} action={<Button onClick={load} className="bg-red-600 hover:bg-red-700">Try Again</Button>} />
+              <EmptyState title="Could not load funding data" description={error} action={<Button onClick={handleRetry} className="bg-red-600 hover:bg-red-700">Try Again</Button>} />
             </div>
           ) : fundings.length === 0 ? (
             <div className="p-6">
@@ -179,7 +194,7 @@ export default function FundingClient() {
             </div>
             <DialogTitle className="text-center">Support BloodLink</DialogTitle>
             <DialogDescription className="text-center">
-              Make a contribution to support the BloodLink platform. This is a demo payment record.
+              Make a contribution to support the BloodLink platform. You will be redirected to the secure Stripe checkout.
             </DialogDescription>
           </DialogHeader>
 
@@ -226,7 +241,7 @@ export default function FundingClient() {
                 <span className="text-gray-500">Payment method</span>
                 <span className="flex items-center gap-2 font-medium text-gray-900">
                   <CreditCard className="h-4 w-4 text-gray-400" />
-                  Secure Record
+                  Secure Stripe Checkout
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-gray-200 pt-3">
@@ -239,10 +254,13 @@ export default function FundingClient() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Cancel</Button>
-            <Button onClick={handleSubmit} disabled={submitting || !amount || Number(amount) <= 0} className="bg-red-600 hover:bg-red-700">
-              {submitting ? "Processing..." : "Confirm & Give Fund"}
-            </Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <CheckoutButton
+              amount={Number(amount)}
+              label="Confirm & Pay with Stripe"
+              disabled={!amount || Number(amount) <= 0}
+              className="bg-red-600 hover:bg-red-700"
+            />
           </DialogFooter>
         </DialogContent>
       </Dialog>
