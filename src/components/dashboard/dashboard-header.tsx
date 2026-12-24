@@ -27,13 +27,13 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:bg-[#18181B]/80 dark:supports-[backdrop-filter]:bg-[#18181B]/70">
-      <div className="flex h-20 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 items-center gap-2.5 px-3.5 sm:h-20 sm:gap-4 sm:px-6 lg:px-8">
         <Button
           type="button"
           variant="outline"
           size="icon"
           onClick={onMenuClick}
-          className="shrink-0 rounded-xl lg:hidden"
+          className="h-10 w-10 shrink-0 rounded-xl sm:h-9 sm:w-9 lg:hidden"
           aria-label="Open sidebar menu"
         >
           <Menu className="h-5 w-5" />
@@ -41,12 +41,12 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-lg font-extrabold tracking-tight text-zinc-900 sm:text-xl dark:text-white">
+            <h1 className="truncate text-base font-extrabold tracking-tight text-zinc-900 sm:text-xl dark:text-white">
               {title}
             </h1>
           </div>
           {description ? (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground sm:text-[13px]">{description}</p>
+            <p className="mt-0.5 hidden truncate text-xs text-muted-foreground sm:block sm:text-[13px]">{description}</p>
           ) : null}
         </div>
 
@@ -55,7 +55,7 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
           BloodLink
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 border-l border-border/80 pl-3 sm:gap-3 sm:pl-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 sm:border-l sm:border-border/80 sm:pl-4">
           <ThemeToggle />
           <div className="hidden text-right sm:block">
             <p className="max-w-[140px] truncate text-[13px] font-bold text-zinc-900 dark:text-white">{user.name}</p>
