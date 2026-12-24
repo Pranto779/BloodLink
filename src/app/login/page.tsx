@@ -21,6 +21,29 @@ import {
 import { signIn } from "@/lib/auth-client";
 import { toast } from "sonner";
 
+function getSafeCallbackUrl(): string {
+  const fallback = "/dashboard";
+
+  if (typeof window === "undefined") return fallback;
+
+  const raw = new URLSearchParams(window.location.search).get("callbackUrl");
+
+  if (!raw) return fallback;
+
+  try {
+    const url = new URL(raw, window.location.origin);
+
+    if (url.origin !== window.location.origin) return fallback;
+    if (url.pathname === "/login" || url.pathname === "/register") {
+      return fallback;
+    }
+
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function LoginPage() {
   const router = useRouter();
 
@@ -95,6 +118,7 @@ export default function LoginPage() {
     }
 
     const loadingToast = toast.loading("Signing in to your account...");
+    const callbackUrl = getSafeCallbackUrl();
 
     try {
       setIsLoading(true);
@@ -103,7 +127,7 @@ export default function LoginPage() {
         email: formData.email.trim(),
         password: formData.password,
         rememberMe,
-        callbackURL: "/dashboard",
+        callbackURL: callbackUrl,
       });
 
       if (authError) {
@@ -124,16 +148,15 @@ export default function LoginPage() {
 
       console.log("Login Successful:", data);
 
-      setSuccess("Login successful! Redirecting to dashboard...");
+      setSuccess("Login successful! Redirecting...");
 
       toast.dismiss(loadingToast);
 
       toast.success("Login Successful!", {
-        description:
-          "Welcome back to BloodLink. Redirecting to dashboard...",
+        description: "Welcome back to BloodLink.",
       });
 
-      router.push("/dashboard");
+      router.push(callbackUrl);
       router.refresh();
     } catch (err) {
       console.error("Login Error:", err);

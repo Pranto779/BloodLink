@@ -2,6 +2,13 @@
 
 import { useTheme } from "next-themes";
 import { Toaster } from "sonner";
+import {
+  CircleCheckIcon,
+  InfoIcon,
+  OctagonXIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 
 export function ThemeToaster() {
   const { resolvedTheme } = useTheme();
@@ -12,11 +19,18 @@ export function ThemeToaster() {
       richColors
       closeButton
       visibleToasts={4}
-      gap={12}
-      duration={3000}
-      offset={{ top: 88, right: 20 }}
-      mobileOffset={{ top: 78, right: 16, left: 16, bottom: 16 }}
+      gap={14}
+      duration={4200}
+      offset={{ top: 92, right: 24 }}
+      mobileOffset={{ top: 82, right: 16, left: 16, bottom: 18 }}
       theme={resolvedTheme === "dark" ? "dark" : "light"}
+      icons={{
+        success: <CircleCheckIcon aria-hidden="true" />,
+        error: <OctagonXIcon aria-hidden="true" />,
+        warning: <TriangleAlertIcon aria-hidden="true" />,
+        info: <InfoIcon aria-hidden="true" />,
+        close: <XIcon aria-hidden="true" />,
+      }}
     />
   );
 }
