@@ -7,6 +7,7 @@ const quickLinks = [
   { name: "Home", href: "/" },
   { name: "Donation Requests", href: "/donation-requests" },
   { name: "Search Donors", href: "/search" },
+  { name: "AI Assistant", href: "/ai-assistant" },
   { name: "Funding", href: "/funding" },
 ];
 
@@ -30,7 +31,7 @@ function SocialIcon({ children }: { children: React.ReactNode }) {
     <a
       href="#"
       aria-label="Social media"
-      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:border-red-500 hover:bg-red-600 hover:text-white"
+      className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-red-500 hover:bg-[#DC2626] hover:text-white hover:shadow-md hover:shadow-red-600/20"
     >
       {children}
     </a>
@@ -47,24 +48,25 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative overflow-hidden border-t bg-background text-foreground">
-      <div className="pointer-events-none absolute -right-32 top-0 h-80 w-80 rounded-full bg-red-500/5 blur-3xl" />
+    <footer className="relative overflow-hidden border-t border-border/80 bg-card text-foreground">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#DC2626] via-[#B91C1C] to-[#DC2626]" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-red-500/5 blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl px-6 pt-16">
-        <div className="grid gap-12 pb-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative mx-auto max-w-7xl px-5 pt-16 sm:px-6 lg:px-8">
+        <div className="grid gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_0.8fr_1fr] lg:gap-12">
           {/* Brand */}
           <div className="space-y-5">
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 text-white shadow-lg shadow-red-600/20">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-md shadow-red-600/25">
                 <BloodIcon />
               </div>
 
-              <span className="text-2xl font-extrabold tracking-tight">
-                Blood<span className="text-red-600">Link</span>
+              <span className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+                Blood<span className="text-[#DC2626]">Link</span>
               </span>
             </Link>
 
-            <p className="max-w-xs text-sm leading-7 text-muted-foreground">
+            <p className="max-w-sm text-sm leading-7 text-muted-foreground">
               Connecting hearts, saving lives. Join our community and help
               people in need by donating blood. Every drop counts.
             </p>
@@ -92,9 +94,11 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-6 text-lg font-bold">Quick Links</h3>
+            <h3 className="mb-5 text-xs font-bold tracking-[0.18em] text-zinc-900 uppercase dark:text-white">
+              Quick Links
+            </h3>
 
-            <ul className="space-y-4">
+            <ul className="space-y-3.5">
               {quickLinks.map((link) => (
                 <li key={link.name}>
                   <Link
@@ -110,9 +114,11 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="mb-6 text-lg font-bold">Support</h3>
+            <h3 className="mb-5 text-xs font-bold tracking-[0.18em] text-zinc-900 uppercase dark:text-white">
+              Support
+            </h3>
 
-            <ul className="space-y-4">
+            <ul className="space-y-3.5">
               {supportLinks.map((link) => (
                 <li key={link.name}>
                   <Link
@@ -128,9 +134,11 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="mb-6 text-lg font-bold">Get In Touch</h3>
+            <h3 className="mb-5 text-xs font-bold tracking-[0.18em] text-zinc-900 uppercase dark:text-white">
+              Get In Touch
+            </h3>
 
-            <div className="space-y-5 text-sm">
+            <div className="space-y-4 text-sm">
               <div>
                 <p className="font-semibold">Email</p>
                 <a
@@ -160,13 +168,13 @@ export default function Footer() {
         </div>
 
         {/* Bottom */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t py-7 text-center sm:flex-row">
-          <p className="text-sm text-muted-foreground">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-border/80 py-6 text-center sm:flex-row sm:text-left">
+          <p className="text-xs font-medium text-muted-foreground">
             © 2026 BloodLink. All rights reserved.
           </p>
 
-          <p className="flex items-center gap-1 text-sm text-muted-foreground">
-            Made with <span className="text-red-600">♥</span> for humanity
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            Made with <span className="text-[#DC2626]">♥</span> for humanity
           </p>
         </div>
       </div>

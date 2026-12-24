@@ -51,8 +51,8 @@ export default function DonationDetailsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#090909]">
-          <Loader2 className="animate-spin text-red-500" size={38} />
+        <div className="flex min-h-screen items-center justify-center bg-[#FFF8F8] dark:bg-[#18181B]">
+          <Loader2 className="animate-spin text-[#DC2626]" size={36} />
         </div>
       }
     >
@@ -204,15 +204,15 @@ function DonationDetailsContent() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-gray-700 bg-[#1b1b1b] px-4 py-3 text-sm text-gray-200 outline-none";
+    "h-12 w-full rounded-xl border border-input bg-muted/40 px-4 py-3 text-sm font-medium text-zinc-800 outline-none dark:text-zinc-100";
 
   // Authentication Loading
   if (sessionLoading || (!user && !sessionLoading)) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#090909]">
+      <div className="flex min-h-[70vh] items-center justify-center bg-[#FFF8F8] dark:bg-[#18181B]">
         <div className="text-center">
-          <Loader2 className="mx-auto animate-spin text-red-500" size={38} />
-          <p className="mt-4 text-sm text-gray-400">
+          <Loader2 className="mx-auto animate-spin text-[#DC2626]" size={36} />
+          <p className="mt-4 text-sm text-muted-foreground">
             Checking authentication...
           </p>
         </div>
@@ -223,10 +223,10 @@ function DonationDetailsContent() {
   // Donation Loading
   if (loading) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#090909]">
+      <div className="flex min-h-[70vh] items-center justify-center bg-[#FFF8F8] dark:bg-[#18181B]">
         <div className="text-center">
-          <Loader2 className="mx-auto animate-spin text-red-500" size={38} />
-          <p className="mt-4 text-sm text-gray-400">
+          <Loader2 className="mx-auto animate-spin text-[#DC2626]" size={36} />
+          <p className="mt-4 text-sm text-muted-foreground">
             Loading donation details...
           </p>
         </div>
@@ -237,21 +237,23 @@ function DonationDetailsContent() {
   // Error State
   if (error || !donation) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#090909] px-4">
-        <div className="max-w-md rounded-2xl border border-red-900/40 bg-[#151515] p-8 text-center">
-          <AlertCircle className="mx-auto text-red-500" size={42} />
+      <div className="flex min-h-[70vh] items-center justify-center bg-[#FFF8F8] px-4 dark:bg-[#18181B]">
+        <div className="max-w-md rounded-3xl border border-border bg-white p-8 text-center shadow-xl shadow-zinc-950/5 dark:bg-card">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-[#DC2626] dark:bg-red-950/35">
+            <AlertCircle size={28} />
+          </div>
 
-          <h2 className="mt-4 text-xl font-bold text-white">
+          <h2 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
             Donation Request Not Found
           </h2>
 
-          <p className="mt-2 text-sm text-gray-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             {error || "This donation request could not be found."}
           </p>
 
           <Link
             href="/donation-requests"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-5 py-3 text-sm font-bold text-white shadow-md shadow-red-600/20 transition hover:opacity-95"
           >
             <ArrowLeft size={17} />
             Back to Requests
@@ -269,49 +271,49 @@ function DonationDetailsContent() {
     donation.requesterEmail?.trim().toLowerCase();
 
   return (
-    <main className="min-h-screen bg-[#090909] px-4 py-10 text-gray-200 sm:px-6">
+    <main className="min-h-[calc(100vh-72px)] flex-1 bg-[#FFF8F8] px-4 py-8 text-foreground sm:px-6 sm:py-10 dark:bg-[#18181B]">
       <div className="mx-auto max-w-5xl">
 
         {/* Back Button */}
         <Link
           href="/donation-requests"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-gray-400 transition hover:text-red-500"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-[#DC2626]"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={17} />
           Back to Donation Requests
         </Link>
 
         {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="mb-3 flex items-center gap-2">
+            <div className="mb-2.5 flex items-center gap-2">
               <Droplet
-                size={22}
-                className="fill-red-600 text-red-600"
+                size={19}
+                className="fill-[#DC2626] text-[#DC2626]"
               />
-              <span className="text-sm font-bold uppercase tracking-widest text-red-500">
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#DC2626]">
                 BloodLink
               </span>
             </div>
 
-            <h1 className="text-3xl font-black text-white sm:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-4xl dark:text-white">
               Donation Request Details
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-muted-foreground">
               Complete information about this blood donation request.
             </p>
           </div>
 
           <span
-            className={`rounded-full border px-4 py-2 text-sm font-bold capitalize ${
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-bold capitalize ${
               donation.status === "pending"
-                ? "border-yellow-500/30 bg-yellow-500/10 text-yellow-400"
+                ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-300"
                 : donation.status === "inprogress"
-                  ? "border-blue-500/30 bg-blue-500/10 text-blue-400"
+                  ? "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/25 dark:text-blue-300"
                   : donation.status === "done"
-                    ? "border-green-500/30 bg-green-500/10 text-green-400"
-                    : "border-red-500/30 bg-red-500/10 text-red-400"
+                    ? "border-green-200 bg-green-50 text-green-700 dark:border-green-900/60 dark:bg-green-950/25 dark:text-green-300"
+                    : "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/25 dark:text-red-300"
             }`}
           >
             {donation.status}
@@ -319,26 +321,26 @@ function DonationDetailsContent() {
         </div>
 
         {/* Blood Group Card */}
-        <div className="mb-8 flex flex-col items-center justify-between gap-6 rounded-2xl border border-red-900/30 bg-gradient-to-r from-red-950/50 to-[#171717] p-7 sm:flex-row">
+        <div className="mb-6 flex flex-col items-center justify-between gap-5 overflow-hidden rounded-3xl border border-red-100 bg-gradient-to-br from-white via-white to-red-50/70 p-6 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_20px_45px_-36px_rgba(127,29,29,0.4)] sm:flex-row sm:p-7 dark:border-red-900/50 dark:from-card dark:via-card dark:to-red-950/20">
           <div>
-            <p className="text-sm font-semibold text-gray-400">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Required Blood Group
             </p>
 
-            <h2 className="mt-2 text-5xl font-black text-red-500">
+            <h2 className="mt-1.5 text-5xl font-extrabold tracking-tight text-[#DC2626]">
               {donation.bloodGroup}
             </h2>
 
-            <p className="mt-3 text-sm text-gray-400">
-              Blood needed for {donation.recipientName}
+            <p className="mt-2.5 text-sm text-muted-foreground">
+              Blood needed for{" "}
+              <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+                {donation.recipientName}
+              </span>
             </p>
           </div>
 
-          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-red-500/30 bg-red-600/10">
-            <Droplet
-              size={52}
-              className="fill-red-600 text-red-600"
-            />
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#FEE2E2] ring-1 ring-red-200/70 dark:bg-red-950/40 dark:ring-red-900/60">
+            <Droplet size={40} className="fill-[#DC2626] text-[#DC2626]" />
           </div>
         </div>
 
@@ -346,13 +348,13 @@ function DonationDetailsContent() {
         <div className="grid gap-6 md:grid-cols-2">
 
           {/* Recipient Information */}
-          <section className="rounded-2xl border border-[#292929] bg-[#151515] p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="rounded-xl bg-red-600/10 p-3">
-                <User className="text-red-500" size={22} />
+          <section className="rounded-2xl border border-border/90 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-6 dark:bg-card">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <User size={20} />
               </div>
 
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                 Recipient Information
               </h2>
             </div>
@@ -388,13 +390,13 @@ function DonationDetailsContent() {
           </section>
 
           {/* Donation Information */}
-          <section className="rounded-2xl border border-[#292929] bg-[#151515] p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="rounded-xl bg-red-600/10 p-3">
-                <CalendarDays className="text-red-500" size={22} />
+          <section className="rounded-2xl border border-border/90 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-6 dark:bg-card">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <CalendarDays size={20} />
               </div>
 
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                 Donation Information
               </h2>
             </div>
@@ -426,13 +428,13 @@ function DonationDetailsContent() {
           </section>
 
           {/* Requester Information */}
-          <section className="rounded-2xl border border-[#292929] bg-[#151515] p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="rounded-xl bg-red-600/10 p-3">
-                <Mail className="text-red-500" size={22} />
+          <section className="rounded-2xl border border-border/90 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-6 dark:bg-card">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <Mail size={20} />
               </div>
 
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                 Requester Information
               </h2>
             </div>
@@ -452,18 +454,18 @@ function DonationDetailsContent() {
           </section>
 
           {/* Request Message */}
-          <section className="rounded-2xl border border-[#292929] bg-[#151515] p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="rounded-xl bg-red-600/10 p-3">
-                <MessageSquare className="text-red-500" size={22} />
+          <section className="rounded-2xl border border-border/90 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-6 dark:bg-card">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <MessageSquare size={20} />
               </div>
 
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                 Request Message
               </h2>
             </div>
 
-            <p className="whitespace-pre-wrap text-sm leading-7 text-gray-400">
+            <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
               {donation.requestMessage || "No additional message provided."}
             </p>
           </section>
@@ -471,9 +473,9 @@ function DonationDetailsContent() {
 
         {/* Existing Donor Information */}
         {donation.status === "inprogress" && (
-          <section className="mt-6 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-6">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
-              <HeartHandshake className="text-blue-400" />
+          <section className="mt-5 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-5 sm:p-6 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+            <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-white">
+              <HeartHandshake className="text-[#16A34A]" size={20} />
               Donor Information
             </h2>
 
@@ -492,50 +494,53 @@ function DonationDetailsContent() {
         )}
 
         {/* Donate Button */}
-        <div className="mt-8 rounded-2xl border border-[#292929] bg-[#151515] p-6 text-center sm:p-8">
+        <div className="mt-5 rounded-3xl border border-border/90 bg-white p-6 text-center shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-8 dark:bg-card">
 
           {isPending && !isOwnRequest ? (
             <>
-              <HeartHandshake
-                size={42}
-                className="mx-auto text-red-500"
-              />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <HeartHandshake size={28} />
+              </div>
 
-              <h2 className="mt-4 text-xl font-bold text-white">
+              <h2 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
                 Become a Life Saver!
               </h2>
 
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-400">
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                 Your donation can save someone&apos;s life. Confirm your
                 willingness to donate blood for this request.
               </p>
 
               <button
                 onClick={() => setShowModal(true)}
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-8 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-red-950/30 transition hover:-translate-y-0.5 hover:bg-red-700"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/25"
               >
-                <HeartHandshake size={19} />
+                <HeartHandshake size={18} />
                 Donate Now
               </button>
             </>
           ) : isPending && isOwnRequest ? (
             <div className="flex flex-col items-center">
-              <AlertCircle size={42} className="text-yellow-500" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-300">
+                <AlertCircle size={27} />
+              </div>
 
-              <h2 className="mt-4 text-xl font-bold text-white">
+              <h2 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
                 This Is Your Own Request
               </h2>
 
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                 You cannot donate to a blood donation request created by yourself.
                 Another donor needs to respond.
               </p>
             </div>
           ) : (
             <div className="flex flex-col items-center">
-              <CheckCircle size={42} className="text-green-500" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-[#16A34A] dark:bg-green-950/30 dark:text-green-300">
+                <CheckCircle size={27} />
+              </div>
 
-              <h2 className="mt-4 text-xl font-bold text-white">
+              <h2 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
                 {donation.status === "inprogress"
                   ? "A Donor Has Already Responded"
                   : donation.status === "done"
@@ -543,7 +548,7 @@ function DonationDetailsContent() {
                     : "Donation Request Cancelled"}
               </h2>
 
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                 This donation request is no longer accepting donors.
               </p>
             </div>
@@ -553,29 +558,29 @@ function DonationDetailsContent() {
 
       {/* Donate Confirmation Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 px-4 py-8 backdrop-blur-sm">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#333333] bg-[#151515] p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/55 px-4 py-8 backdrop-blur-sm">
+          <div className="relative w-full max-w-lg rounded-3xl border border-border bg-white p-6 shadow-2xl shadow-zinc-950/25 sm:p-8 dark:bg-card">
 
             {/* Close Button */}
             <button
               onClick={() => setShowModal(false)}
               disabled={submitting}
-              className="absolute right-5 top-5 rounded-lg p-2 text-gray-400 transition hover:bg-white/10 hover:text-white"
+              className="absolute top-4 right-4 rounded-xl p-2 text-muted-foreground transition hover:bg-red-50 hover:text-[#DC2626] dark:hover:bg-red-950/30"
               aria-label="Close modal"
             >
-              <X size={20} />
+              <X size={19} />
             </button>
 
             <div className="mb-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-600/10">
-                <HeartHandshake size={32} className="text-red-500" />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <HeartHandshake size={27} />
               </div>
 
-              <h2 className="mt-4 text-2xl font-black text-white">
+              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                 Confirm Your Donation
               </h2>
 
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 Please verify your information before confirming.
               </p>
             </div>
@@ -584,14 +589,14 @@ function DonationDetailsContent() {
 
               {/* Donor Name */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-300">
+                <label className="mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
                   Donor Name
                 </label>
 
                 <div className="relative">
                   <User
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                   />
 
                   <input
@@ -605,14 +610,14 @@ function DonationDetailsContent() {
 
               {/* Donor Email */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-300">
+                <label className="mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
                   Donor Email
                 </label>
 
                 <div className="relative">
                   <Mail
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                   />
 
                   <input
@@ -625,13 +630,13 @@ function DonationDetailsContent() {
               </div>
 
               {/* Privacy Notice */}
-              <div className="flex gap-3 rounded-xl border border-green-500/20 bg-green-500/5 p-4">
+              <div className="flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
                 <ShieldCheck
-                  size={20}
-                  className="shrink-0 text-green-500"
+                  size={19}
+                  className="mt-0.5 shrink-0 text-[#16A34A]"
                 />
 
-                <p className="text-xs leading-6 text-gray-400">
+                <p className="text-xs leading-6 text-muted-foreground">
                   By confirming, you agree to donate blood for this
                   request. Your name and email will be shared with
                   the requester.
@@ -644,7 +649,7 @@ function DonationDetailsContent() {
                   type="button"
                   onClick={() => setShowModal(false)}
                   disabled={submitting}
-                  className="flex-1 rounded-xl border border-gray-700 px-5 py-3 text-sm font-bold text-gray-300 transition hover:bg-white/5 disabled:opacity-50"
+                  className="h-11 flex-1 rounded-xl border border-border bg-white px-5 text-sm font-semibold text-zinc-700 transition hover:border-red-200 hover:bg-red-50 disabled:opacity-50 dark:bg-card dark:text-zinc-200 dark:hover:bg-red-950/20"
                 >
                   Cancel
                 </button>
@@ -652,7 +657,7 @@ function DonationDetailsContent() {
                 <button
                   type="submit"
                   disabled={submitting || !user?.name || !user?.email}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-5 text-sm font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
@@ -687,13 +692,13 @@ function DetailItem({
 }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
+      <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
         {label}
       </p>
 
-      <div className="flex items-start gap-2 text-sm font-medium text-gray-200">
+      <div className="flex items-start gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100">
         {icon && (
-          <span className="mt-0.5 shrink-0 text-red-500">
+          <span className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300">
             {icon}
           </span>
         )}

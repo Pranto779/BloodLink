@@ -42,19 +42,19 @@ export function FundingHistoryCard({
   const recent = fundings.slice(0, limit);
 
   return (
-    <Card className="border-gray-200/80 shadow-sm">
-      <CardHeader className="flex flex-col gap-3 border-b border-gray-100 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+      <CardHeader className="flex flex-col gap-3 border-b border-border/80 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle className="text-base font-semibold text-gray-900">
+          <CardTitle className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
             {title}
           </CardTitle>
-          <p className="mt-1 text-sm text-gray-500">{description}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         </div>
 
         <div className="flex w-fit items-center gap-2">
           <Link
             href="/dashboard/funding"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-sm font-medium text-white transition hover:bg-red-700"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-3.5 text-xs font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95"
           >
             <HandCoins className="h-4 w-4" />
             Give Fund
@@ -71,7 +71,7 @@ export function FundingHistoryCard({
             action={
               <Link
                 href="/dashboard/funding"
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-4 text-xs font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95"
               >
                 <HandCoins className="h-4 w-4" />
                 Give Fund
@@ -79,23 +79,23 @@ export function FundingHistoryCard({
             }
           />
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-border/70">
             {recent.map((funding) => (
               <li
                 key={funding._id}
-                className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-100">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#DC2626] ring-1 ring-red-100 ring-inset dark:bg-red-950/35 dark:text-red-300 dark:ring-red-900/50">
                     <HandCoins className="h-5 w-5" />
                   </div>
 
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-sm font-bold text-zinc-900 dark:text-white">
                       {formatCurrency(funding.amount, funding.currency)}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
-                      <CalendarDays className="h-3.5 w-3.5 text-gray-400" />
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <CalendarDays className="h-3.5 w-3.5 text-zinc-400" />
                       {formatDate(funding.createdAt)}
                     </p>
                   </div>

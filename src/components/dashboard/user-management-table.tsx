@@ -106,16 +106,16 @@ export function UserManagementTable({ currentUserId }: { currentUserId: string }
   const copy = actionState ? actionCopy(actionState.action, actionState.user.name) : null;
 
   return (
-    <Card className="border-gray-200/80 shadow-sm">
-      <CardHeader className="border-b border-gray-100">
+    <Card className="border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+      <CardHeader className="border-b border-border/80">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <CardTitle className="text-base font-semibold text-gray-900">User Management</CardTitle>
-            <p className="mt-1 text-sm text-gray-500">Manage user roles and account status across BloodLink.</p>
+            <CardTitle className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">User Management</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">Manage user roles and account status across BloodLink.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -127,7 +127,7 @@ export function UserManagementTable({ currentUserId }: { currentUserId: string }
               <Select value={statusFilter} onValueChange={(v) => { if (v) setStatusFilter(v as StatusFilter); }}>
                 <SelectTrigger className="w-full">
                   <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-gray-400" />
+                    <Filter className="h-4 w-4 text-muted-foreground" />
                     <SelectValue placeholder="Filter status" />
                   </div>
                 </SelectTrigger>
@@ -146,7 +146,7 @@ export function UserManagementTable({ currentUserId }: { currentUserId: string }
           <TableLoadingState rows={6} cols={5} />
         ) : error ? (
           <div className="p-6">
-            <EmptyState title="Could not load users" description={error} action={<Button onClick={load} className="bg-red-600 hover:bg-red-700">Try Again</Button>} />
+            <EmptyState title="Could not load users" description={error} action={<Button onClick={load}>Try Again</Button>} />
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-6">
@@ -157,45 +157,45 @@ export function UserManagementTable({ currentUserId }: { currentUserId: string }
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="min-w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-left">
-                  <th className="px-6 py-3.5 font-semibold text-gray-600">User</th>
-                  <th className="px-6 py-3.5 font-semibold text-gray-600">Email</th>
-                  <th className="px-6 py-3.5 font-semibold text-gray-600">Role</th>
-                  <th className="px-6 py-3.5 font-semibold text-gray-600">Status</th>
-                  <th className="px-6 py-3.5 text-right font-semibold text-gray-600">Actions</th>
+                <tr className="border-b border-border/80 bg-muted/60 text-left">
+                  <th className="px-5 py-3.5 text-[11px] font-bold tracking-wide text-muted-foreground uppercase sm:px-6">User</th>
+                  <th className="px-5 py-3.5 text-[11px] font-bold tracking-wide text-muted-foreground uppercase sm:px-6">Email</th>
+                  <th className="px-5 py-3.5 text-[11px] font-bold tracking-wide text-muted-foreground uppercase sm:px-6">Role</th>
+                  <th className="px-5 py-3.5 text-[11px] font-bold tracking-wide text-muted-foreground uppercase sm:px-6">Status</th>
+                  <th className="px-5 py-3.5 text-right text-[11px] font-bold tracking-wide text-muted-foreground uppercase sm:px-6">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-border/70">
                 {filtered.map((u) => {
                   const initial = u.name?.trim().charAt(0).toUpperCase() || "U";
                   const isSelf = u.id === currentUserId;
                   return (
-                    <tr key={u.id} className="hover:bg-gray-50/50">
-                      <td className="px-6 py-4">
+                    <tr key={u.id} className="transition-colors hover:bg-red-50/30 dark:hover:bg-red-950/10">
+                      <td className="px-5 py-4 sm:px-6">
                         <div className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10 border border-gray-200">
+                          <Avatar className="h-10 w-10 border border-border">
                             <AvatarImage src={u.image ?? undefined} alt={u.name} />
-                            <AvatarFallback className="bg-red-50 text-sm font-semibold text-red-700">{initial}</AvatarFallback>
+                            <AvatarFallback className="bg-[#FEE2E2] text-sm font-bold text-[#B91C1C] dark:bg-red-950/45 dark:text-red-300">{initial}</AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="font-medium text-gray-900">{u.name}</p>
-                            <p className="text-xs text-gray-500">{isSelf ? "Your account" : u.bloodGroup ? `Blood group: ${u.bloodGroup}` : "BloodLink member"}</p>
+                            <p className="font-bold text-zinc-900 dark:text-white">{u.name}</p>
+                            <p className="text-xs text-muted-foreground">{isSelf ? "Your account" : u.bloodGroup ? `Blood group: ${u.bloodGroup}` : "BloodLink member"}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-600">{u.email}</td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-semibold capitalize text-gray-700">
+                      <td className="px-5 py-4 text-zinc-600 sm:px-6 dark:text-zinc-300">{u.email}</td>
+                      <td className="px-5 py-4 sm:px-6">
+                        <span className="inline-flex rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-zinc-700 capitalize ring-1 ring-border ring-inset dark:text-zinc-200">
                           {u.role}
                         </span>
                       </td>
-                      <td className="px-6 py-4"><StatusBadge status={u.status} /></td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-5 py-4 sm:px-6"><StatusBadge status={u.status} /></td>
+                      <td className="px-5 py-4 text-right sm:px-6">
                         <DropdownMenu>
-                          <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="h-9 w-9" aria-label={`Actions for ${u.name}`} />}>
+                          <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" aria-label={`Actions for ${u.name}`} />}>
                             <MoreHorizontal className="h-4 w-4" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">

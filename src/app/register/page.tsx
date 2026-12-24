@@ -475,29 +475,29 @@ export default function RegisterPage() {
   // ================= STYLES =================
 
   const inputClass =
-    "w-full rounded-xl border border-[#333333] bg-[#222222] py-3.5 pl-11 pr-4 text-sm text-gray-200 outline-none transition placeholder:text-gray-600 hover:border-[#555555] focus:border-red-600 focus:ring-4 focus:ring-red-600/10";
+    "h-12 w-full rounded-xl border border-input bg-white py-3 pr-11 pl-11 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all placeholder:text-zinc-400 hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900";
 
   const selectClass =
-    "w-full appearance-none rounded-xl border border-[#333333] bg-[#222222] px-4 py-3.5 text-sm text-gray-200 outline-none transition focus:border-red-600 focus:ring-4 focus:ring-red-600/10 disabled:cursor-not-allowed disabled:opacity-50";
+    "h-12 w-full appearance-none rounded-xl border border-input bg-white px-3.5 py-3 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900";
 
   const labelClass =
-    "mb-2 block text-sm font-semibold text-gray-300";
+    "mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200";
 
   // ================= UI =================
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#090909] px-4 py-10 sm:px-6 lg:py-16">
+    <main className="relative min-h-[calc(100vh-72px)] flex-1 overflow-hidden bg-[#FFF8F8] px-4 py-10 sm:px-6 lg:py-16 dark:bg-[#18181B]">
 
       {/* BLOOD DROP ANIMATION */}
 
       <div
-        className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
         {bloodDrops.map((drop, index) => (
           <div
             key={index}
-            className="blood-drop absolute -top-20 text-red-600"
+            className="blood-drop absolute -top-20 text-red-500/20 dark:text-red-500/10"
             style={{
               left: drop.left,
               animationDelay: drop.delay,
@@ -517,67 +517,59 @@ export default function RegisterPage() {
       {/* BACKGROUND */}
 
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-red-600/10 blur-[120px]" />
+        <div className="brand-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)] dark:opacity-25" />
+        <div className="absolute top-20 -left-40 h-96 w-96 rounded-full bg-red-200/35 blur-[120px] dark:bg-red-900/15" />
 
-        <div className="absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-red-700/10 blur-[120px]" />
-
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage:
-              "linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)",
-            backgroundSize: "45px 45px",
-          }}
-        />
+        <div className="absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-rose-200/35 blur-[120px] dark:bg-rose-900/15" />
       </div>
 
-      <div className="relative z-10 mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-[#292929] bg-[#151515] shadow-2xl shadow-black/60 lg:grid-cols-5">
+      <div className="relative z-10 mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-border bg-white shadow-2xl shadow-zinc-950/10 lg:grid-cols-5 dark:bg-card">
 
         {/* LEFT BRANDING PANEL */}
 
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-red-950 via-red-800 to-red-600 p-10 text-white lg:col-span-2 lg:flex">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#18181B] via-[#1F1517] to-[#3A1216] p-10 text-white lg:col-span-2 lg:flex">
+          <div className="brand-grid pointer-events-none absolute inset-0 opacity-20" />
+          <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full border-[50px] border-red-500/10" />
 
-          <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border-[50px] border-white/10" />
-
-          <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-[45px] border-white/10" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-[45px] border-red-500/10" />
 
           <div className="relative z-10">
 
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 shadow-lg backdrop-blur-sm">
-                <Droplet size={29} fill="currentColor" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#DC2626] to-[#B91C1C] shadow-lg shadow-red-950/50">
+                <Droplet size={24} fill="currentColor" />
               </div>
 
-              <span className="text-2xl font-black tracking-tight">
-                Blood<span className="text-red-200">Link</span>
+              <span className="text-2xl font-extrabold tracking-tight">
+                Blood<span className="text-red-400">Link</span>
               </span>
             </Link>
 
-            <div className="mt-24">
+            <div className="mt-20">
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-sm">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
 
-                <span className="text-xs font-bold uppercase tracking-widest text-white">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-red-200">
                   Be someone&apos;s hero
                 </span>
               </div>
 
-              <h2 className="mt-7 text-4xl font-black leading-tight tracking-tight">
+              <h2 className="mt-7 text-[40px] font-extrabold leading-[1.12] tracking-[-0.03em]">
                 Give Blood.
                 <br />
-                <span className="text-red-200">
+                <span className="bg-gradient-to-r from-red-400 to-rose-300 bg-clip-text text-transparent">
                   Save Lives.
                 </span>
               </h2>
 
-              <p className="mt-6 text-sm leading-7 text-red-100">
+              <p className="mt-5 text-sm leading-7 text-zinc-400">
                 Every drop counts. Join our growing community of blood
                 donors and help connect those in need with lifesaving donors.
               </p>
             </div>
 
-            <div className="mt-12 space-y-6">
+            <div className="mt-11 space-y-4">
 
               {[
                 "Connect with people who need blood",
@@ -586,11 +578,11 @@ export default function RegisterPage() {
               ].map((item) => (
                 <div key={item} className="flex items-center gap-3">
 
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white">
-                    <CheckCircle2 size={18} />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-400/20 bg-red-500/15 text-red-300">
+                    <CheckCircle2 size={16} />
                   </div>
 
-                  <span className="text-sm font-medium text-white">
+                  <span className="text-sm font-medium text-zinc-300">
                     {item}
                   </span>
 
@@ -600,14 +592,14 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="relative z-10 border-t border-white/20 pt-6">
+          <div className="relative z-10 border-t border-white/10 pt-6">
 
-            <div className="flex items-center gap-2 text-sm text-red-100">
-              <ShieldCheck size={18} />
+            <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+              <ShieldCheck size={17} className="text-red-400" />
               Together, we can save lives.
             </div>
 
-            <p className="mt-4 text-xs text-red-200/70">
+            <p className="mt-3 text-[11px] text-zinc-500">
               © 2026 BloodLink. All rights reserved.
             </p>
 
@@ -622,36 +614,34 @@ export default function RegisterPage() {
 
           <Link
             href="/"
-            className="mb-8 inline-flex items-center gap-2 lg:hidden"
+            className="mb-8 inline-flex items-center gap-2.5 lg:hidden"
           >
-            <Droplet
-              size={25}
-              fill="currentColor"
-              className="text-red-600"
-            />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-md shadow-red-600/20">
+              <Droplet size={21} fill="currentColor" />
+            </div>
 
-            <span className="text-xl font-black text-gray-200">
-              Blood<span className="text-red-500">Link</span>
+            <span className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+              Blood<span className="text-[#DC2626]">Link</span>
             </span>
           </Link>
 
           {/* HEADING */}
 
-          <div className="mb-9">
+          <div className="mb-8">
 
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-red-600/20 bg-red-600/10 text-red-500">
-              <UserPlus size={25} />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] ring-1 ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60">
+              <UserPlus size={23} />
             </div>
 
-            <p className="mb-2 text-xs font-bold uppercase tracking-[3px] text-red-500">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#DC2626]">
               Join Our Community
             </p>
 
-            <h1 className="text-3xl font-black tracking-tight text-gray-100 sm:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-[34px] dark:text-white">
               Create Account
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-gray-500">
+            <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
               Create your account and become a part of something meaningful.
             </p>
 
@@ -663,10 +653,10 @@ export default function RegisterPage() {
 
             <div>
 
-              <div className="mb-5 flex items-center gap-3">
-                <span className="h-6 w-1 rounded-full bg-red-600" />
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#DC2626] to-[#B91C1C]" />
 
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-gray-200">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-900 dark:text-white">
                   Personal Information
                 </h3>
               </div>
@@ -683,7 +673,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <User
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
 
                     <input
@@ -707,7 +697,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <Mail
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
 
                     <input
@@ -729,8 +719,8 @@ export default function RegisterPage() {
                     Avatar Image
                   </label>
 
-                  <div className="flex items-center gap-4 rounded-xl border border-[#333333] bg-[#222222] p-4">
-                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#444444] bg-[#2b2b2b]">
+                  <div className="flex items-center gap-4 rounded-2xl border border-border bg-muted/40 p-4">
+                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-white dark:bg-zinc-900">
                       {formData.avatar ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -739,25 +729,25 @@ export default function RegisterPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <Camera size={24} className="text-gray-500" />
+                        <Camera size={24} className="text-zinc-400" />
                       )}
 
                       {avatarUploading && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
+                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/50 text-white">
                           <Loader2 size={20} className="animate-spin" />
                         </div>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-gray-200">
+                      <p className="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100">
                         {avatarUploading
                           ? "Uploading..."
                           : formData.avatar
                             ? "Image uploaded"
                             : "No image selected"}
                       </p>
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         PNG, JPG, WebP or GIF. Max 5 MB.
                       </p>
 
@@ -766,7 +756,7 @@ export default function RegisterPage() {
                           type="button"
                           onClick={() => avatarInputRef.current?.click()}
                           disabled={avatarUploading}
-                          className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {formData.avatar ? "Change Image" : "Upload Image"}
                         </button>
@@ -780,7 +770,7 @@ export default function RegisterPage() {
                                 avatar: "",
                               }))
                             }
-                            className="inline-flex items-center gap-1 text-xs font-medium text-gray-400 transition hover:text-red-500"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-500 transition hover:text-[#DC2626]"
                           >
                             <Trash2 size={13} />
                             Remove
@@ -806,10 +796,10 @@ export default function RegisterPage() {
 
             <div>
 
-              <div className="mb-5 flex items-center gap-3">
-                <span className="h-6 w-1 rounded-full bg-red-600" />
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#DC2626] to-[#B91C1C]" />
 
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-gray-200">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-900 dark:text-white">
                   Blood & Location
                 </h3>
               </div>
@@ -826,7 +816,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <Droplet
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#DC2626]"
                     />
 
                     <select
@@ -858,7 +848,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <MapPin
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
 
                     <select
@@ -896,7 +886,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <MapPin
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
 
                     <select
@@ -929,19 +919,19 @@ export default function RegisterPage() {
               </div>
 
               {loadingLocations && (
-                <p className="mt-3 text-xs text-gray-500">
+                <p className="mt-2.5 text-xs text-muted-foreground">
                   Loading Bangladesh location data...
                 </p>
               )}
 
               {locationError && (
-                <p className="mt-3 text-xs text-red-400">
+                <p className="mt-2.5 text-xs font-medium text-[#DC2626]">
                   {locationError}
                 </p>
               )}
 
               {!loadingLocations && !locationError && (
-                <p className="mt-3 text-xs text-gray-600">
+                <p className="mt-2.5 text-xs text-muted-foreground">
                   {districts.length} districts and {upazilas.length} upazilas loaded.
                 </p>
               )}
@@ -952,10 +942,10 @@ export default function RegisterPage() {
 
             <div>
 
-              <div className="mb-5 flex items-center gap-3">
-                <span className="h-6 w-1 rounded-full bg-red-600" />
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#DC2626] to-[#B91C1C]" />
 
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-gray-200">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-900 dark:text-white">
                   Security Information
                 </h3>
               </div>
@@ -972,7 +962,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <Lock
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
 
                     <input
@@ -988,7 +978,7 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-red-500"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-[#DC2626]"
                       aria-label="Toggle password visibility"
                     >
                       {showPassword ? (
@@ -1001,13 +991,13 @@ export default function RegisterPage() {
 
                   {/* LIVE PASSWORD VALIDATION */}
 
-                  <div className="mt-4 rounded-xl border border-[#333333] bg-[#1b1b1b] p-4">
+                  <div className="mt-3.5 rounded-2xl border border-border bg-muted/40 p-4">
 
-                    <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">
+                    <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                       Password Requirements
                     </p>
 
-                    <div className="space-y-2">
+                    <div className="grid gap-2 sm:grid-cols-2">
 
                       {passwordChecks.map((check) => (
                         <div
@@ -1018,16 +1008,16 @@ export default function RegisterPage() {
                             size={15}
                             className={
                               check.valid
-                                ? "text-green-500"
-                                : "text-gray-600"
+                                ? "text-[#16A34A]"
+                                : "text-zinc-300 dark:text-zinc-600"
                             }
                           />
 
                           <span
                             className={
                               check.valid
-                                ? "text-green-400"
-                                : "text-gray-500"
+                                ? "font-medium text-green-700 dark:text-green-300"
+                                : "text-muted-foreground"
                             }
                           >
                             {check.label}
@@ -1038,12 +1028,12 @@ export default function RegisterPage() {
                     </div>
 
                     {formData.password.length > 0 && (
-                      <div className="mt-3 border-t border-[#333333] pt-3">
+                      <div className="mt-3 border-t border-border pt-3">
                         <p
                           className={`text-xs font-semibold ${
                             isPasswordValid
-                              ? "text-green-400"
-                              : "text-red-400"
+                              ? "text-green-700 dark:text-green-300"
+                              : "text-[#DC2626] dark:text-red-300"
                           }`}
                         >
                           {isPasswordValid
@@ -1066,7 +1056,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <Lock
                       size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
 
                     <input
@@ -1084,7 +1074,7 @@ export default function RegisterPage() {
                       onClick={() =>
                         setShowConfirmPassword(!showConfirmPassword)
                       }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-red-500"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-[#DC2626]"
                       aria-label="Toggle confirm password visibility"
                     >
                       {showConfirmPassword ? (
@@ -1102,16 +1092,16 @@ export default function RegisterPage() {
                         size={16}
                         className={
                           isConfirmPasswordValid
-                            ? "text-green-500"
-                            : "text-red-500"
+                            ? "text-[#16A34A]"
+                            : "text-[#DC2626]"
                         }
                       />
 
                       <span
                         className={`text-xs font-semibold ${
                           isConfirmPasswordValid
-                            ? "text-green-400"
-                            : "text-red-400"
+                            ? "text-green-700 dark:text-green-300"
+                            : "text-[#DC2626] dark:text-red-300"
                         }`}
                       >
                         {isConfirmPasswordValid
@@ -1130,7 +1120,7 @@ export default function RegisterPage() {
             {/* INLINE ERROR */}
 
             {error && (
-              <div className="rounded-xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm font-semibold text-red-400">
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
                 {error}
               </div>
             )}
@@ -1138,7 +1128,7 @@ export default function RegisterPage() {
             {/* INLINE SUCCESS */}
 
             {success && (
-              <div className="rounded-xl border border-green-900 bg-green-950/30 px-4 py-3 text-sm font-semibold text-green-400">
+              <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-300">
                 {success}
               </div>
             )}
@@ -1152,7 +1142,7 @@ export default function RegisterPage() {
                 !!locationError ||
                 isSubmitting
               }
-              className="group flex w-full items-center justify-center gap-3 rounded-xl bg-red-600 py-4 text-sm font-extrabold text-gray-100 shadow-lg shadow-red-950/40 transition hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-xl hover:shadow-red-950/50 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Heart size={18} fill="currentColor" />
 
@@ -1168,18 +1158,18 @@ export default function RegisterPage() {
 
             {/* LOGIN LINK */}
 
-            <p className="text-center text-sm text-gray-500">
+            <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
 
               <Link
                 href="/login"
-                className="font-extrabold text-red-500 transition hover:text-red-400"
+                className="font-bold text-[#DC2626] transition hover:text-[#B91C1C] dark:text-red-400"
               >
                 Login here
               </Link>
             </p>
 
-            <p className="text-center text-xs leading-6 text-gray-600">
+            <p className="text-center text-xs leading-6 text-muted-foreground">
               Your information is protected and will only be used for blood
               donation activities.
             </p>
@@ -1201,8 +1191,8 @@ export default function RegisterPage() {
 
         .blood-drop-icon {
           filter:
-            drop-shadow(0 0 8px rgba(220, 38, 38, 0.8))
-            drop-shadow(0 0 18px rgba(220, 38, 38, 0.45));
+            drop-shadow(0 0 6px rgba(220, 38, 38, 0.25))
+            drop-shadow(0 0 12px rgba(220, 38, 38, 0.15));
         }
 
         @keyframes bloodFall {

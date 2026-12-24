@@ -75,24 +75,24 @@ const features = [
 
 export default function FeaturesSection() {
   return (
-    <section className="relative overflow-hidden bg-background py-24">
-      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-red-500/5 blur-3xl" />
+    <section className="relative overflow-hidden bg-white py-20 sm:py-24 dark:bg-[#18181B]">
+      <div className="pointer-events-none absolute top-24 -left-40 h-96 w-96 rounded-full bg-red-500/5 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-rose-500/5 blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl px-6">
-
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className="mx-auto mb-16 max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-red-600">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
+        <div className="mx-auto mb-14 max-w-2xl text-center sm:mb-16">
+          <span className="inline-flex items-center gap-2 rounded-full border border-red-200/80 bg-red-50 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-[#B91C1C] uppercase dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
             What We Offer
           </span>
 
-          <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-3xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-4xl lg:text-[44px] dark:text-white">
             Everything You Need to{" "}
-            <span className="text-red-600">Save Lives</span>
+            <span className="text-[#DC2626]">Save Lives</span>
           </h2>
 
-          <p className="mt-5 text-base leading-8 text-muted-foreground">
+          <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
             BloodLink makes blood donation easier, faster, and more accessible.
             Discover the tools that bring donors and people in need together.
           </p>
@@ -103,20 +103,20 @@ export default function FeaturesSection() {
           {features.map((feature) => (
             <div
               key={feature.number}
-              className="group relative overflow-hidden rounded-2xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-2 hover:border-red-500/40 hover:shadow-xl hover:shadow-red-500/5"
+              className="group relative overflow-hidden rounded-2xl border border-border/90 bg-card p-6 shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-red-950/[0.06] sm:p-7 dark:hover:border-red-900"
             >
               {/* Number */}
-              <span className="absolute right-6 top-6 text-4xl font-black text-muted/50 transition-colors group-hover:text-red-500/20">
+              <span className="absolute top-6 right-6 text-4xl font-black tracking-tight text-zinc-100 transition-colors group-hover:text-red-100 dark:text-zinc-800 dark:group-hover:text-red-950/60">
                 {feature.number}
               </span>
 
               {/* Icon */}
-              <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 transition-all duration-300 group-hover:bg-red-600 group-hover:text-white group-hover:shadow-lg group-hover:shadow-red-600/20">
+              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] transition-all duration-300 group-hover:bg-[#DC2626] group-hover:text-white group-hover:shadow-lg group-hover:shadow-red-600/20 dark:bg-red-950/40 dark:text-red-300">
                 {feature.icon}
               </div>
 
               {/* Content */}
-              <h3 className="mb-3 text-xl font-bold text-card-foreground transition-colors group-hover:text-red-600">
+              <h3 className="mb-2.5 text-lg font-bold tracking-tight text-card-foreground transition-colors group-hover:text-[#B91C1C] dark:group-hover:text-red-300">
                 {feature.title}
               </h3>
 
@@ -125,7 +125,7 @@ export default function FeaturesSection() {
               </p>
 
               {/* Bottom Decoration */}
-              <div className="absolute bottom-0 left-0 h-1 w-0 bg-red-600 transition-all duration-500 group-hover:w-full" />
+              <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-gradient-to-r from-[#DC2626] to-[#F87171] transition-all duration-500 group-hover:w-full" />
             </div>
           ))}
         </div>

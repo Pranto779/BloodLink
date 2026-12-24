@@ -248,15 +248,15 @@ export default function CreateDonationRequestPage() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100";
+    "h-12 w-full rounded-xl border border-input bg-white px-3.5 py-3 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all placeholder:text-zinc-400 hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900";
 
   const labelClass =
-    "mb-2 block text-sm font-semibold text-gray-700";
+    "mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200";
 
   if (isPending) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#DC2626]" />
       </div>
     );
   }
@@ -264,7 +264,7 @@ export default function CreateDonationRequestPage() {
   if (!user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Please login to create a donation request.
         </p>
       </div>
@@ -272,33 +272,39 @@ export default function CreateDonationRequestPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10">
+    <div className="w-full py-2 sm:py-4">
       <div className="mx-auto max-w-4xl">
 
         {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100">
-            <Droplet className="h-9 w-9 fill-red-600 text-red-600" />
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] ring-1 ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60">
+            <Droplet className="h-7 w-7 fill-current" />
           </div>
 
-          <h1 className="text-3xl font-bold text-gray-900">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
+            Donor Request
+          </p>
+
+          <h1 className="text-2xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-3xl dark:text-white">
             Create Donation Request
           </h1>
 
-          <p className="mt-2 text-gray-500">
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">
             Fill out the form below to request a blood donor.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-7 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8"
+          className="space-y-7 rounded-3xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_24px_55px_-42px_rgba(127,29,29,0.4)] sm:p-8"
         >
 
           {/* Requester Information */}
           <section>
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-gray-800">
-              <User className="h-5 w-5 text-red-600" />
+            <h2 className="mb-5 flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-900 dark:text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <User className="h-4 w-4" />
+              </span>
               Requester Information
             </h2>
 
@@ -312,7 +318,7 @@ export default function CreateDonationRequestPage() {
                   type="text"
                   value={user.name || ""}
                   readOnly
-                  className={`${inputClass} cursor-not-allowed bg-gray-100`}
+                  className={`${inputClass} cursor-not-allowed bg-muted/60`}
                 />
               </div>
 
@@ -322,25 +328,27 @@ export default function CreateDonationRequestPage() {
                 </label>
 
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                   <input
                     type="email"
                     value={user.email || ""}
                     readOnly
-                    className={`${inputClass} cursor-not-allowed bg-gray-100 pl-10`}
+                    className={`${inputClass} cursor-not-allowed bg-muted/60 pl-10`}
                   />
                 </div>
               </div>
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border/80" />
 
           {/* Recipient Information */}
           <section>
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-gray-800">
-              <Droplet className="h-5 w-5 text-red-600" />
+            <h2 className="mb-5 flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-900 dark:text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <Droplet className="h-4 w-4" />
+              </span>
               Recipient Information
             </h2>
 
@@ -487,12 +495,14 @@ export default function CreateDonationRequestPage() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border/80" />
 
           {/* Donation Location */}
           <section>
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-gray-800">
-              <MapPin className="h-5 w-5 text-red-600" />
+            <h2 className="mb-5 flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-900 dark:text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <MapPin className="h-4 w-4" />
+              </span>
               Donation Location
             </h2>
 
@@ -503,7 +513,7 @@ export default function CreateDonationRequestPage() {
                 </label>
 
                 <div className="relative">
-                  <Hospital className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+                  <Hospital className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                   <input
                     type="text"
@@ -535,12 +545,14 @@ export default function CreateDonationRequestPage() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border/80" />
 
           {/* Donation Schedule */}
           <section>
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-gray-800">
-              <Calendar className="h-5 w-5 text-red-600" />
+            <h2 className="mb-5 flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-900 dark:text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+                <Calendar className="h-4 w-4" />
+              </span>
               Donation Schedule
             </h2>
 
@@ -567,7 +579,7 @@ export default function CreateDonationRequestPage() {
                 </label>
 
                 <div className="relative">
-                  <Clock className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+                  <Clock className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                   <input
                     type="time"
@@ -582,12 +594,12 @@ export default function CreateDonationRequestPage() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border/80" />
 
           {/* Request Message */}
           <section>
-            <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700">
-              <MessageSquare className="h-4 w-4 text-red-600" />
+            <label className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
+              <MessageSquare className="h-4 w-4 text-[#DC2626]" />
               Request Message *
             </label>
 
@@ -611,7 +623,7 @@ export default function CreateDonationRequestPage() {
               loadingLocations ||
               loadingUpazilas
             }
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-6 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/25 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
           >
             {loading ? (
               <>

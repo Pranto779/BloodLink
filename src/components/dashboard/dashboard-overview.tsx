@@ -112,12 +112,14 @@ const ROLE_COPY: Record<
    Types
 ----------------------------------- */
 
+type StatTone = "red" | "amber" | "blue" | "emerald" | "zinc";
+
 interface StatDefinition {
   title: string;
   value: string | number;
   icon: LucideIcon;
   description: string;
-  background: string;
+  tone: StatTone;
 }
 
 /* ----------------------------------
@@ -169,28 +171,28 @@ function buildStatCards(
       value: stats.pending,
       icon: Clock,
       description: "Awaiting volunteer review",
-      background: "#f59e0b",
+      tone: "amber",
     },
     {
       title: "In Progress",
       value: stats.inprogress,
       icon: Activity,
       description: "Currently being fulfilled",
-      background: "#0284c7",
+      tone: "blue",
     },
     {
       title: "Completed",
       value: stats.done,
       icon: CheckCircle2,
       description: "Successfully fulfilled",
-      background: "#059669",
+      tone: "emerald",
     },
     {
       title: "Canceled",
       value: stats.canceled,
       icon: X,
       description: "Closed without completion",
-      background: "#475569",
+      tone: "zinc",
     },
   ];
 
@@ -201,42 +203,42 @@ function buildStatCards(
         value: stats.totalUsers ?? 0,
         icon: Users,
         description: "All registered users",
-        background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+        tone: "red",
       },
       {
         title: "Active Users",
         value: stats.activeUsers ?? 0,
         icon: UserCheck,
         description: "Currently active accounts",
-        background: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+        tone: "emerald",
       },
       {
         title: "Blocked Users",
         value: stats.blockedUsers ?? 0,
         icon: UserX,
         description: "Blocked user accounts",
-        background: "linear-gradient(135deg, #f43f5e 0%, #be123c 100%)",
+        tone: "zinc",
       },
       {
         title: "Total Requests",
         value: stats.totalRequests ?? 0,
         icon: ClipboardList,
         description: "All blood donation requests",
-        background: "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)",
+        tone: "red",
       },
       {
         title: "Total Fund",
         value: formatCurrency(Number(stats.totalFunding) || 0),
         icon: HandCoins,
         description: "All user funding received",
-        background: "linear-gradient(135deg, #f97316 0%, #d97706 100%)",
+        tone: "emerald",
       },
       {
         title: "Total Contributions",
         value: stats.totalContributions ?? 0,
         icon: HeartHandshake,
         description: "Completed funding records",
-        background: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
+        tone: "red",
       },
     ];
   }
@@ -248,7 +250,7 @@ function buildStatCards(
         value: stats.totalRequests,
         icon: ClipboardList,
         description: "All blood donation requests",
-        background: "#2563eb",
+        tone: "red",
       },
       ...requestStatusCards,
     ];
@@ -260,7 +262,7 @@ function buildStatCards(
       value: stats.totalRequests,
       icon: ClipboardList,
       description: "Requests you have created",
-      background: "#2563eb",
+      tone: "red",
     },
     ...requestStatusCards,
     {
@@ -268,26 +270,42 @@ function buildStatCards(
       value: formatCurrency(Number(stats.totalFunding) || 0),
       icon: HandCoins,
       description: "Your total funding contributions",
-      background: "#f97316",
+      tone: "emerald",
     },
     {
       title: "My Contributions",
       value: stats.totalContributions ?? 0,
       icon: HeartHandshake,
       description: "Funding records you submitted",
-      background: "#db2777",
+      tone: "red",
     },
   ];
 }
 
-/* ----------------------------------
-   Welcome Banner Colors
------------------------------------ */
-
-const ROLE_GRADIENT: Record<DashboardRole, string> = {
-  admin: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 55%, #2563eb 100%)",
-  donor: "linear-gradient(135deg, #e11d48 0%, #dc2626 55%, #be185d 100%)",
-  volunteer: "linear-gradient(135deg, #059669 0%, #0d9488 55%, #0891b2 100%)",
+const TONE_STYLES: Record<
+  StatTone,
+  { icon: string; bar: string }
+> = {
+  red: {
+    icon: "bg-[#FEE2E2] text-[#DC2626] ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60",
+    bar: "from-[#DC2626] to-[#F87171]",
+  },
+  amber: {
+    icon: "bg-amber-50 text-amber-600 ring-amber-200/70 dark:bg-amber-950/30 dark:text-amber-300 dark:ring-amber-900/50",
+    bar: "from-amber-500 to-amber-300",
+  },
+  blue: {
+    icon: "bg-blue-50 text-blue-600 ring-blue-200/70 dark:bg-blue-950/30 dark:text-blue-300 dark:ring-blue-900/50",
+    bar: "from-blue-500 to-blue-300",
+  },
+  emerald: {
+    icon: "bg-emerald-50 text-[#16A34A] ring-emerald-200/70 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/50",
+    bar: "from-[#16A34A] to-emerald-300",
+  },
+  zinc: {
+    icon: "bg-muted text-zinc-600 ring-border dark:text-zinc-300",
+    bar: "from-zinc-500 to-zinc-300",
+  },
 };
 
 /* ----------------------------------
@@ -311,31 +329,30 @@ function WelcomeBanner({
         : Droplet;
 
   return (
-    <div
-      className="relative overflow-hidden rounded-2xl p-5 text-white shadow-md sm:p-6"
-      style={{ background: ROLE_GRADIENT[role] }}
-    >
-      <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-white/10" />
-      <div className="pointer-events-none absolute -bottom-16 right-24 h-36 w-36 rounded-full bg-white/10" />
+    <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br from-[#27272A] via-[#1F1F23] to-[#43161A] p-5 text-white shadow-lg shadow-zinc-950/10 sm:p-6">
+      <div className="brand-grid pointer-events-none absolute inset-0 opacity-15" />
+      <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-red-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-10 -bottom-20 h-44 w-44 rounded-full border-[30px] border-white/[0.04]" />
+      <div className="absolute top-0 right-0 h-full w-1 bg-gradient-to-b from-[#DC2626] via-[#B91C1C] to-transparent" />
 
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-medium text-white/90">
-            <span className="h-2 w-2 rounded-full bg-white" />
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-red-200 uppercase backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
             BloodLink Dashboard
           </div>
 
-          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
             {title}
           </h2>
 
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-white/80 sm:text-sm">
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
             {description}
           </p>
         </div>
 
-        <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 sm:flex">
-          <Icon className="h-8 w-8 text-white" />
+        <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-red-500/15 text-red-200 sm:flex">
+          <Icon className="h-7 w-7" />
         </div>
       </div>
     </div>
@@ -343,40 +360,44 @@ function WelcomeBanner({
 }
 
 /* ----------------------------------
-   Solid Color Statistic Card
+   Statistic Card
 ----------------------------------- */
 
 function RoleStatCard({ card }: { card: StatDefinition }) {
   const Icon = card.icon;
+  const tone = TONE_STYLES[card.tone];
 
   return (
-    <div
-      className={cn(
-        "group relative flex h-[130px] w-full flex-col justify-between",
-        "overflow-hidden rounded-xl p-4 text-white shadow-sm",
-        "transition-all duration-200 hover:-translate-y-1 hover:shadow-lg",
-      )}
-      style={{ background: card.background }}
-    >
-      <div className="pointer-events-none absolute -right-5 -top-6 h-20 w-20 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-125" />
+    <div className="group relative flex min-h-[132px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border/90 bg-card p-4 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_16px_36px_-30px_rgba(127,29,29,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:border-red-200 hover:shadow-lg hover:shadow-red-950/[0.06] sm:p-5 dark:hover:border-red-900">
+      <div
+        className={cn(
+          "absolute top-0 left-0 h-0.5 w-full bg-gradient-to-r opacity-0 transition-opacity duration-300 group-hover:opacity-100",
+          tone.bar,
+        )}
+      />
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-white/90 sm:text-sm">
+          <p className="truncate text-[11px] font-semibold tracking-wide text-muted-foreground uppercase sm:text-xs">
             {card.title}
           </p>
 
-          <h3 className="mt-2 break-words text-2xl font-bold tracking-tight">
+          <h3 className="mt-2 break-words text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
             {card.value}
           </h3>
         </div>
 
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/20">
-          <Icon className="h-5 w-5 text-white" />
+        <div
+          className={cn(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1",
+            tone.icon,
+          )}
+        >
+          <Icon className="h-5 w-5" />
         </div>
       </div>
 
-      <p className="relative mt-3 truncate text-[11px] font-medium text-white/85 sm:text-xs">
+      <p className="relative mt-3 truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
         {card.description}
       </p>
     </div>
@@ -414,7 +435,7 @@ function DashboardOverviewSkeleton({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-border/90 bg-card p-5 shadow-sm">
         <div className="mb-5 flex items-center justify-between gap-4">
           <div className="space-y-2">
             <Skeleton className="h-5 w-48" />
@@ -476,7 +497,7 @@ function RequestDetailsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-zinc-950/55 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -485,18 +506,18 @@ function RequestDetailsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-modal-title"
-        className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="my-auto w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-zinc-950/25"
       >
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border/80 px-5 py-4">
           <div>
             <h3
               id="request-modal-title"
-              className="text-lg font-bold text-gray-900"
+              className="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white"
             >
               Donation Request Details
             </h3>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Request information
             </p>
           </div>
@@ -505,24 +526,24 @@ function RequestDetailsModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-red-50 hover:text-[#DC2626] dark:hover:bg-red-950/30"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="p-5">
-          <div className="mb-5 flex items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-100 text-lg font-bold text-red-700">
+          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50/70 p-4 dark:border-red-900/60 dark:bg-red-950/25">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-base font-extrabold text-[#B91C1C] ring-1 ring-red-200/70 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-900/60">
               {request.bloodGroup || "—"}
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-gray-900">
+              <p className="truncate text-sm font-bold text-zinc-900 dark:text-white">
                 {request.recipientName || "Recipient"}
               </p>
 
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Blood Donation Request
               </p>
             </div>
@@ -534,13 +555,13 @@ function RequestDetailsModal({
             {details.map((item) => (
               <div
                 key={item.label}
-                className="min-w-0 rounded-lg border border-gray-100 bg-gray-50 p-3"
+                className="min-w-0 rounded-xl border border-border/80 bg-muted/40 p-3"
               >
-                <p className="text-xs font-medium text-gray-500">
+                <p className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
                   {item.label}
                 </p>
 
-                <p className="mt-1 break-words text-sm font-semibold text-gray-800">
+                <p className="mt-1 break-words text-sm font-semibold text-zinc-800 dark:text-zinc-100">
                   {item.value}
                 </p>
               </div>
@@ -548,7 +569,7 @@ function RequestDetailsModal({
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-gray-100 px-5 py-4">
+        <div className="flex justify-end border-t border-border/80 bg-muted/30 px-5 py-4">
           <Button type="button" onClick={onClose} variant="outline" className="h-9">
             Close
           </Button>
@@ -589,26 +610,26 @@ function RequestRow({
   ].filter(Boolean);
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-white px-3 py-3 transition hover:border-red-100 hover:bg-red-50/20 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+    <li className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-3.5 py-3.5 transition-all hover:border-red-200 hover:bg-red-50/30 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4 dark:hover:border-red-900 dark:hover:bg-red-950/10">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-xs font-bold text-red-700 ring-1 ring-inset ring-red-100 sm:h-11 sm:w-11 sm:text-sm">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-xs font-extrabold text-[#B91C1C] ring-1 ring-red-200/70 ring-inset sm:h-11 sm:w-11 sm:text-sm dark:bg-red-950/45 dark:text-red-300 dark:ring-red-900/60">
           {request.bloodGroup || "—"}
         </div>
 
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900">
+          <p className="truncate text-sm font-bold text-zinc-900 dark:text-white">
             {request.recipientName || "Recipient"}
           </p>
 
-          <p className="mt-1 truncate text-xs text-gray-500">
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {metaParts.join(" • ")}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-3">
-        <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
-          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           {formatDate(request.donationDate)}
           {request.donationTime ? ` • ${request.donationTime}` : ""}
         </span>
@@ -620,7 +641,7 @@ function RequestRow({
           onClick={() => onView(request)}
           title="View request details"
           aria-label="View request details"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:hover:bg-red-950/30"
         >
           <Eye className="h-4 w-4" />
         </button>
@@ -771,16 +792,15 @@ export function DashboardOverview({
 
   if (!data) {
     return (
-      <Card className="border-gray-200/80 shadow-sm">
+      <Card className="border-border/90 shadow-sm">
         <CardContent className="p-6">
           <EmptyState
-            icon={<AlertTriangle className="h-7 w-7" />}
+            icon={<AlertTriangle className="h-6 w-6" />}
             title="Could not load dashboard"
             description={error || "Failed to load dashboard data."}
             action={
               <Button
                 onClick={() => load(false)}
-                className="bg-red-600 hover:bg-red-700"
               >
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Try Again
@@ -810,22 +830,22 @@ export function DashboardOverview({
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-600">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
             {copy.eyebrow}
           </p>
 
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-gray-900">
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-zinc-900 sm:text-2xl dark:text-white">
             {copy.heading}
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             {copy.description}
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
           {lastUpdated && (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-muted-foreground">
               Updated {formatUpdatedAt(lastUpdated)}
             </span>
           )}
@@ -875,21 +895,21 @@ export function DashboardOverview({
 
       {/* Recent Donation Requests */}
 
-      <Card className="w-full min-w-0 border-gray-200/80 shadow-sm">
-        <CardHeader className="flex flex-col gap-3 border-b border-gray-100 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="w-full min-w-0 border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+        <CardHeader className="flex flex-col gap-3 border-b border-border/80 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-base font-semibold text-gray-900">
+            <CardTitle className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
               {copy.requestsTitle}
             </CardTitle>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               {copy.requestsSubtitle}
             </p>
           </div>
 
           <Link
             href={copy.allRequestsHref}
-            className="inline-flex h-9 w-fit shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
+            className="inline-flex h-9 w-fit shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-zinc-700 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:text-zinc-200 dark:hover:bg-red-950/25"
           >
             View all
             <ArrowRight className="h-4 w-4" />
@@ -906,7 +926,7 @@ export function DashboardOverview({
                 role === "donor" ? (
                   <Link
                     href="/dashboard/donor/create-donation-request"
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
+                    className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-4 text-xs font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95"
                   >
                     <PlusCircle className="h-4 w-4" />
                     Create Donation Request

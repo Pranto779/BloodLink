@@ -6,6 +6,7 @@ import Navbar from "./components/navbar";
 import { ThemeProvider } from "./components/theme-provider";
 import { ThemeToaster } from "./components/theme-toaster";
 import Footer from "./components/footer";
+import { AIWidget } from "@/components/ai/AIWidget";
 
 
 const geistSans = Geist({
@@ -42,6 +43,9 @@ export default function RootLayout({
 
           {children}
 
+          <Suspense fallback={null}>
+            <AIWidget />
+          </Suspense>
           <ThemeToaster />
           <Suspense fallback={null}>
             <Footer/>

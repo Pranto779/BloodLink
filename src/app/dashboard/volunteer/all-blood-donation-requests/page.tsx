@@ -50,10 +50,10 @@ interface DonationRequest {
 }
 
 const statusStyles: Record<DonationStatus, string> = {
-  pending: "bg-yellow-100 text-yellow-700",
-  inprogress: "bg-blue-100 text-blue-700",
-  done: "bg-green-100 text-green-700",
-  canceled: "bg-red-100 text-red-700",
+  pending: "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70 ring-inset dark:bg-amber-950/30 dark:text-amber-300 dark:ring-amber-900/50",
+  inprogress: "bg-blue-50 text-blue-700 ring-1 ring-blue-200/70 ring-inset dark:bg-blue-950/30 dark:text-blue-300 dark:ring-blue-900/50",
+  done: "bg-emerald-50 text-[#16A34A] ring-1 ring-emerald-200/70 ring-inset dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/50",
+  canceled: "bg-[#FEE2E2] text-[#B91C1C] ring-1 ring-red-200/70 ring-inset dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/50",
 };
 
 export default function AllBloodDonationRequestPage() {
@@ -253,16 +253,50 @@ export default function AllBloodDonationRequestPage() {
     (request) => request.status === "done"
   ).length;
 
+  const statCards = [
+    {
+      label: "Total Requests",
+      value: totalRequests,
+      icon: Droplet,
+      valueClass: "text-zinc-900 dark:text-white",
+      iconClass: "bg-[#FEE2E2] text-[#DC2626] ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60",
+    },
+    {
+      label: "Pending",
+      value: pendingRequests,
+      icon: Clock,
+      valueClass: "text-amber-600 dark:text-amber-300",
+      iconClass: "bg-amber-50 text-amber-600 ring-amber-200/70 dark:bg-amber-950/30 dark:text-amber-300 dark:ring-amber-900/50",
+    },
+    {
+      label: "In Progress",
+      value: inprogressRequests,
+      icon: RefreshCw,
+      valueClass: "text-blue-600 dark:text-blue-300",
+      iconClass: "bg-blue-50 text-blue-600 ring-blue-200/70 dark:bg-blue-950/30 dark:text-blue-300 dark:ring-blue-900/50",
+    },
+    {
+      label: "Completed",
+      value: completedRequests,
+      icon: Droplet,
+      valueClass: "text-[#16A34A] dark:text-emerald-300",
+      iconClass: "bg-emerald-50 text-[#16A34A] ring-emerald-200/70 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/50",
+    },
+  ];
+
   return (
-    <div className="min-h-screen space-y-6 p-4 sm:p-6">
+    <div className="w-full min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-white sm:text-3xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
+            Volunteer Requests
+          </p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-3xl dark:text-white">
             All Blood Donation Requests
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             Manage donation request status and help save lives.
           </p>
         </div>
@@ -273,91 +307,48 @@ export default function AllBloodDonationRequestPage() {
             fetchRequests();
           }}
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-bold text-zinc-700 shadow-xs transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] disabled:opacity-50 dark:text-zinc-200 dark:hover:bg-red-950/25"
         >
-          <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           Refresh
         </button>
       </div>
 
       {/* Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Total Requests
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-gray-800 dark:text-white">
-                {totalRequests}
-              </h2>
-            </div>
+        {statCards.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_18px_40px_-34px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                    {stat.label}
+                  </p>
+                  <h2 className={`mt-2 text-3xl font-extrabold tracking-tight ${stat.valueClass}`}>
+                    {stat.value}
+                  </h2>
+                </div>
 
-            <div className="rounded-lg bg-red-100 p-3 text-red-600">
-              <Droplet size={24} />
+                <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ring-1 ring-inset ${stat.iconClass}`}>
+                  <Icon size={21} />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Pending
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-yellow-600">
-                {pendingRequests}
-              </h2>
-            </div>
-
-            <div className="rounded-lg bg-yellow-100 p-3 text-yellow-600">
-              <Clock size={24} />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                In Progress
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-blue-600">
-                {inprogressRequests}
-              </h2>
-            </div>
-
-            <div className="rounded-lg bg-blue-100 p-3 text-blue-600">
-              <RefreshCw size={24} />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Completed
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-green-600">
-                {completedRequests}
-              </h2>
-            </div>
-
-            <div className="rounded-lg bg-green-100 p-3 text-green-600">
-              <Droplet size={24} />
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* Search and Filter */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="rounded-2xl border border-border/90 bg-card p-4 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="relative">
             <Search
-              size={19}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              size={18}
+              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
             />
 
             <input
@@ -368,14 +359,14 @@ export default function AllBloodDonationRequestPage() {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full rounded-lg border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm text-gray-700 outline-none transition focus:border-red-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="h-12 w-full rounded-xl border border-input bg-white pr-4 pl-10 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all placeholder:text-zinc-400 hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
             />
           </div>
 
           <div className="relative">
             <Filter
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              size={17}
+              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
             />
 
             <select
@@ -384,7 +375,7 @@ export default function AllBloodDonationRequestPage() {
                 setStatusFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm text-gray-700 outline-none transition focus:border-red-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="h-12 w-full appearance-none rounded-xl border border-input bg-white pr-4 pl-10 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -400,17 +391,19 @@ export default function AllBloodDonationRequestPage() {
       <div className="space-y-4">
         {loading ? (
           <div className="flex min-h-[300px] items-center justify-center">
-            <Loader2 size={35} className="animate-spin text-red-600" />
+            <Loader2 size={32} className="animate-spin text-[#DC2626]" />
           </div>
         ) : paginatedRequests.length === 0 ? (
-          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-900">
-            <AlertCircle size={45} className="text-gray-400" />
+          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-red-200/80 bg-card p-6 text-center dark:border-red-900/50">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+              <AlertCircle size={26} />
+            </div>
 
-            <h3 className="mt-4 text-lg font-semibold text-gray-700 dark:text-white">
+            <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
               No Donation Requests Found
             </h3>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-muted-foreground">
               No requests match your search or filter.
             </p>
           </div>
@@ -418,30 +411,30 @@ export default function AllBloodDonationRequestPage() {
           paginatedRequests.map((request) => (
             <div
               key={request._id}
-              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+              className="rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition-all hover:border-red-200 hover:shadow-md dark:hover:border-red-900"
             >
               {/* Card Header */}
-              <div className="flex flex-col justify-between gap-3 border-b border-gray-100 pb-4 dark:border-gray-700 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-lg font-bold text-red-600">
+              <div className="flex flex-col justify-between gap-3 border-b border-border/80 pb-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEE2E2] text-base font-extrabold text-[#B91C1C] ring-1 ring-red-200/70 ring-inset dark:bg-red-950/45 dark:text-red-300 dark:ring-red-900/60">
                     {request.bloodGroup || "N/A"}
                   </div>
 
-                  <div>
-                    <h3 className="font-semibold text-gray-800 dark:text-white">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-bold text-zinc-900 dark:text-white">
                       {request.recipientName}
                     </h3>
 
-                    <p className="text-sm text-gray-500">
+                    <p className="truncate text-sm text-muted-foreground">
                       Requested by {request.requesterName}
                     </p>
                   </div>
                 </div>
 
                 <span
-                  className={`w-fit rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                  className={`w-fit shrink-0 rounded-full px-3 py-1 text-xs font-bold capitalize ${
                     statusStyles[request.status] ||
-                    "bg-gray-100 text-gray-600"
+                    "bg-muted text-muted-foreground"
                   }`}
                 >
                   {request.status === "inprogress"
@@ -452,71 +445,71 @@ export default function AllBloodDonationRequestPage() {
 
               {/* Card Details */}
               <div className="grid grid-cols-1 gap-4 py-5 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="flex items-start gap-2">
-                  <MapPin size={18} className="mt-0.5 text-red-500" />
+                <div className="flex items-start gap-2.5">
+                  <MapPin size={17} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
 
-                  <div>
-                    <p className="text-xs text-gray-500">Location</p>
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Location</p>
+                    <p className="mt-0.5 break-words text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {request.recipientUpazila},{" "}
                       {request.recipientDistrict}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
-                  <Hospital size={18} className="mt-0.5 text-red-500" />
+                <div className="flex items-start gap-2.5">
+                  <Hospital size={17} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
 
-                  <div>
-                    <p className="text-xs text-gray-500">Hospital</p>
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Hospital</p>
+                    <p className="mt-0.5 break-words text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {request.hospitalName}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
-                  <MapPin size={18} className="mt-0.5 text-red-500" />
+                <div className="flex items-start gap-2.5">
+                  <MapPin size={17} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
 
-                  <div>
-                    <p className="text-xs text-gray-500">Full Address</p>
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Full Address</p>
+                    <p className="mt-0.5 break-words text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {request.fullAddress}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-2.5">
                   <CalendarDays
-                    size={18}
-                    className="mt-0.5 text-red-500"
+                    size={17}
+                    className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300"
                   />
 
-                  <div>
-                    <p className="text-xs text-gray-500">Donation Date</p>
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Donation Date</p>
+                    <p className="mt-0.5 text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {request.donationDate}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
-                  <Clock size={18} className="mt-0.5 text-red-500" />
+                <div className="flex items-start gap-2.5">
+                  <Clock size={17} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
 
-                  <div>
-                    <p className="text-xs text-gray-500">Donation Time</p>
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Donation Time</p>
+                    <p className="mt-0.5 text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {request.donationTime}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2">
-                  <Mail size={18} className="mt-0.5 text-red-500" />
+                <div className="flex items-start gap-2.5">
+                  <Mail size={17} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
 
-                  <div>
-                    <p className="text-xs text-gray-500">Requester Email</p>
-                    <p className="break-all text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Requester Email</p>
+                    <p className="mt-0.5 break-all text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                       {request.requesterEmail}
                     </p>
                   </div>
@@ -525,12 +518,12 @@ export default function AllBloodDonationRequestPage() {
 
               {/* Request Message */}
               {request.requestMessage && (
-                <div className="mb-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
-                  <p className="mb-1 text-xs font-semibold text-gray-500">
+                <div className="mb-4 rounded-xl border border-border/80 bg-muted/40 p-3.5">
+                  <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                     Request Message
                   </p>
 
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                  <p className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">
                     {request.requestMessage}
                   </p>
                 </div>
@@ -538,19 +531,21 @@ export default function AllBloodDonationRequestPage() {
 
               {/* Donor Information */}
               {request.donorEmail && (
-                <div className="mb-4 flex flex-col gap-2 rounded-lg bg-blue-50 p-3 dark:bg-blue-950/30 sm:flex-row sm:items-center">
-                  <User size={18} className="text-blue-600" />
+                <div className="mb-4 flex flex-col gap-2 rounded-xl border border-blue-200/70 bg-blue-50 p-3.5 dark:border-blue-900/50 dark:bg-blue-950/25 sm:flex-row sm:items-center">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
+                    <User size={17} />
+                  </div>
 
-                  <div>
-                    <p className="text-xs text-blue-600">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-300">
                       Assigned Donor / Volunteer
                     </p>
 
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
                       {request.donorName || "N/A"}
                     </p>
 
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       {request.donorEmail}
                     </p>
                   </div>
@@ -558,22 +553,22 @@ export default function AllBloodDonationRequestPage() {
               )}
 
               {/* Volunteer Status Update Only */}
-              <div className="flex flex-col justify-between gap-3 border-t border-gray-100 pt-4 dark:border-gray-700 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 border-t border-border/80 pt-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="mb-1 text-xs font-medium text-gray-500">
+                  <p className="mb-1 text-xs font-bold text-zinc-700 dark:text-zinc-200">
                     Update Donation Status
                   </p>
 
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     You can only update the donation status.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex w-full items-center gap-2 sm:w-auto">
                   {updatingId === request._id && (
                     <Loader2
-                      size={18}
-                      className="animate-spin text-red-600"
+                      size={17}
+                      className="shrink-0 animate-spin text-[#DC2626]"
                     />
                   )}
 
@@ -586,7 +581,7 @@ export default function AllBloodDonationRequestPage() {
                         e.target.value as DonationStatus
                       )
                     }
-                    className="w-full min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white sm:w-auto"
+                    className="h-11 w-full min-w-0 rounded-xl border border-input bg-white px-3.5 text-sm font-semibold text-zinc-800 shadow-xs outline-none transition-all hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[160px] dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
                   >
                     <option value="pending">Pending</option>
                     <option value="inprogress">In Progress</option>
@@ -602,18 +597,18 @@ export default function AllBloodDonationRequestPage() {
 
       {/* Pagination */}
       {!loading && filteredRequests.length > 0 && (
-        <div className="flex flex-col items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:flex-row">
-          <p className="text-sm text-gray-500">
+        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-border/90 bg-card p-4 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:flex-row">
+          <p className="text-xs text-muted-foreground sm:text-sm">
             Showing{" "}
-            <span className="font-semibold text-gray-800 dark:text-white">
+            <span className="font-bold text-zinc-800 dark:text-white">
               {startIndex + 1}
             </span>{" "}
             to{" "}
-            <span className="font-semibold text-gray-800 dark:text-white">
+            <span className="font-bold text-zinc-800 dark:text-white">
               {Math.min(startIndex + itemsPerPage, filteredRequests.length)}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-gray-800 dark:text-white">
+            <span className="font-bold text-zinc-800 dark:text-white">
               {filteredRequests.length}
             </span>{" "}
             requests
@@ -623,21 +618,21 @@ export default function AllBloodDonationRequestPage() {
             <button
               onClick={() => setCurrentPage((page) => page - 1)}
               disabled={currentPage === 1}
-              className="rounded-lg border border-gray-200 p-2 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-red-950/25"
             >
-              <ChevronLeft size={19} />
+              <ChevronLeft size={18} />
             </button>
 
-            <span className="px-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span className="px-3 text-xs font-bold text-zinc-700 sm:text-sm dark:text-zinc-300">
               Page {currentPage} of {totalPages}
             </span>
 
             <button
               onClick={() => setCurrentPage((page) => page + 1)}
               disabled={currentPage === totalPages}
-              className="rounded-lg border border-gray-200 p-2 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-red-950/25"
             >
-              <ChevronRight size={19} />
+              <ChevronRight size={18} />
             </button>
           </div>
         </div>

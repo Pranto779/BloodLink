@@ -36,11 +36,13 @@ export default function PaymentSuccessPage({
 
 function PaymentStatusFallback() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-12">
-      <Card className="w-full max-w-lg border-gray-200/80 shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <Card className="w-full max-w-lg border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_24px_60px_-42px_rgba(127,29,29,0.35)]">
         <CardContent className="flex flex-col items-center p-8 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-red-600" />
-          <p className="mt-4 text-sm text-gray-500">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+            <Loader2 className="h-7 w-7 animate-spin" />
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">
             Verifying your payment...
           </p>
         </CardContent>
@@ -95,14 +97,16 @@ async function PaymentSuccessContent({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-12">
-      <Card className="w-full max-w-lg border-gray-200/80 shadow-sm">
-        <CardContent className="p-8 text-center">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-12">
+      <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-red-200/30 blur-3xl dark:bg-red-900/15" />
+      <div className="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-red-100/40 blur-3xl dark:bg-red-950/20" />
+      <Card className="relative w-full max-w-lg border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_28px_65px_-42px_rgba(127,29,29,0.4)]">
+        <CardContent className="p-6 text-center sm:p-9">
           <div
-            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
+            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ring-1 ring-inset ${
               paid
-                ? "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100"
-                : "bg-amber-50 text-amber-600 ring-1 ring-amber-100"
+                ? "bg-emerald-50 text-[#16A34A] ring-emerald-200/70 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/50"
+                : "bg-amber-50 text-amber-600 ring-amber-200/70 dark:bg-amber-950/25 dark:text-amber-300 dark:ring-amber-900/50"
             }`}
           >
             {paid ? (
@@ -112,39 +116,43 @@ async function PaymentSuccessContent({
             )}
           </div>
 
-          <h1 className="mt-5 text-2xl font-bold text-gray-900">
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
+            BloodLink Funding
+          </p>
+
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
             {paid ? "Payment Successful" : "Payment Not Confirmed"}
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
             {paid
               ? "Thank you for supporting BloodLink. Your contribution has been received."
               : "We could not confirm this payment yet. If you were charged, it may take a moment to process."}
           </p>
 
           {payment && (
-            <div className="mt-6 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4 text-left text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500">Amount</span>
-                <span className="font-semibold text-gray-900">
+            <div className="mt-6 space-y-3 rounded-2xl border border-border/90 bg-muted/40 p-4 text-left text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground">Amount</span>
+                <span className="font-bold text-zinc-900 dark:text-white">
                   {formatCurrency(payment.amount, payment.currency)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-gray-200 pt-3">
-                <span className="text-gray-500">Status</span>
+              <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-3">
+                <span className="text-muted-foreground">Status</span>
                 <span
-                  className={`font-semibold capitalize ${
+                  className={`font-bold capitalize ${
                     payment.paymentStatus === "paid"
-                      ? "text-emerald-600"
-                      : "text-amber-600"
+                      ? "text-[#16A34A] dark:text-emerald-300"
+                      : "text-amber-600 dark:text-amber-300"
                   }`}
                 >
                   {payment.paymentStatus}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-gray-200 pt-3">
-                <span className="text-gray-500">Reference</span>
-                <span className="max-w-56 truncate font-mono text-xs text-gray-600">
+              <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-3">
+                <span className="text-muted-foreground">Reference</span>
+                <span className="max-w-56 truncate font-mono text-xs text-zinc-600 dark:text-zinc-300">
                   {payment.stripeSessionId}
                 </span>
               </div>
@@ -152,12 +160,12 @@ async function PaymentSuccessContent({
           )}
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/dashboard/funding">
-              <Button className="w-full bg-red-600 hover:bg-red-700 sm:w-auto">
+            <Link href="/dashboard/funding" className="w-full sm:w-auto">
+              <Button className="w-full sm:w-auto">
                 View Funding
               </Button>
             </Link>
-            <Link href="/dashboard">
+            <Link href="/dashboard" className="w-full sm:w-auto">
               <Button
                 variant="outline"
                 className="w-full sm:w-auto"

@@ -20,26 +20,26 @@ export function StatCard({
   trend,
 }: StatCardProps) {
   return (
-    <Card className="border-gray-200/80 shadow-sm">
-      <CardContent className="p-6">
+    <Card className="border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_16px_36px_-30px_rgba(127,29,29,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:border-red-200 dark:hover:border-red-900">
+      <CardContent className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-gray-500">{title}</p>
-            <p className="text-3xl font-bold tracking-tight text-gray-900">{value}</p>
+          <div className="min-w-0 space-y-1.5">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</p>
+            <p className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{value}</p>
             {description ? (
-              <p className="text-xs text-gray-500">{description}</p>
+              <p className="text-xs leading-5 text-muted-foreground">{description}</p>
             ) : null}
             {trend ? (
-              <p className="text-xs font-medium text-emerald-600">{trend}</p>
+              <p className="text-xs font-semibold text-[#16A34A]">{trend}</p>
             ) : null}
           </div>
           <div
             className={cn(
-              "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] ring-1 ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60",
               iconClassName,
             )}
           >
-            <Icon className="h-6 w-6" />
+            <Icon className="h-5 w-5" />
           </div>
         </div>
       </CardContent>

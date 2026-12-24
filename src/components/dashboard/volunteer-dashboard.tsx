@@ -8,7 +8,6 @@ import {
   ArrowRight,
   CalendarDays,
   ClipboardList,
-  Droplet,
   Eye,
   HeartHandshake,
   X,
@@ -29,7 +28,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { FundingHistoryCard } from "@/components/dashboard/funding-history-card";
 import { cn } from "@/lib/utils";
 import { getDashboardStats } from "@/services/dashboard.service";
 
@@ -88,7 +86,7 @@ function VolunteerDashboardSkeleton() {
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+            className="rounded-2xl border border-border/90 bg-card p-6 shadow-sm"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-3">
@@ -103,7 +101,7 @@ function VolunteerDashboardSkeleton() {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-border/90 bg-card p-6 shadow-sm">
         <div className="mb-5 flex items-center justify-between gap-4">
           <div className="space-y-2">
             <Skeleton className="h-5 w-48" />
@@ -136,26 +134,26 @@ function RequestCard({
     .join(", ");
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-white px-3 py-3 shadow-sm transition hover:border-red-100 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <li className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-3.5 py-3.5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] transition-all hover:border-red-200 hover:bg-red-50/20 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:hover:border-red-900 dark:hover:bg-red-950/10">
       <div className="flex min-w-0 items-center gap-3 sm:w-[30%]">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-sm font-bold text-red-700 ring-1 ring-inset ring-red-100">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-sm font-extrabold text-[#B91C1C] ring-1 ring-red-200/70 ring-inset dark:bg-red-950/45 dark:text-red-300 dark:ring-red-900/60">
           {request.bloodGroup || "—"}
         </div>
 
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900">
+          <p className="truncate text-sm font-bold text-zinc-900 dark:text-white">
             {request.recipientName || "Recipient"}
           </p>
 
-          <p className="truncate text-xs text-gray-500">
+          <p className="truncate text-xs text-muted-foreground">
             {request.hospitalName || "Hospital not provided"}
           </p>
         </div>
       </div>
 
-      <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 text-xs text-gray-600 sm:grid-cols-3 sm:gap-3">
+      <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 text-xs text-zinc-600 sm:grid-cols-3 sm:gap-3 dark:text-zinc-300">
         <p className="flex min-w-0 items-center gap-1.5">
-          <Users className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+          <Users className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
 
           <span className="truncate">
             {request.requesterName || "Unknown requester"}
@@ -163,7 +161,7 @@ function RequestCard({
         </p>
 
         <p className="flex min-w-0 items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-red-500" />
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#DC2626] dark:text-red-300" />
 
           <span className="truncate">
             {location || "Location not provided"}
@@ -171,7 +169,7 @@ function RequestCard({
         </p>
 
         <p className="flex items-center gap-1.5">
-          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
 
           <span className="truncate">
             {formatDate(request.donationDate)}
@@ -180,7 +178,7 @@ function RequestCard({
         </p>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-gray-100 pt-2 sm:border-0 sm:pt-0">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border/80 pt-2 sm:border-0 sm:pt-0">
         <StatusBadge status={request.status} />
 
         <button
@@ -188,7 +186,7 @@ function RequestCard({
           onClick={() => onView(request)}
           aria-label={`View ${request.recipientName || "donation"} request details`}
           title="View request details"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:hover:bg-red-950/25"
         >
           <Eye className="h-4 w-4" />
         </button>
@@ -327,16 +325,15 @@ export function VolunteerDashboard({
   // Error State
   if (!data) {
     return (
-      <Card className="border-gray-200/80 shadow-sm">
+      <Card className="border-border/90 shadow-sm">
         <CardContent className="p-6">
           <EmptyState
-            icon={<AlertTriangle className="h-7 w-7" />}
+            icon={<AlertTriangle className="h-6 w-6" />}
             title="Could not load dashboard"
             description={error || "Failed to load dashboard data."}
             action={
               <Button
                 onClick={() => load(false)}
-                className="bg-red-600 hover:bg-red-700"
               >
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Try Again
@@ -373,21 +370,21 @@ export function VolunteerDashboard({
       value: stats.totalDonors ?? 0,
       icon: Users,
       description: "Donor accounts registered",
-      iconClassName: "bg-purple-50 text-purple-600 ring-purple-100",
+      iconClassName: "bg-[#FEE2E2] text-[#DC2626] ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60",
     },
     {
       title: "My Fund",
       value: formatCurrency(Number(stats.totalFunding) || 0),
       icon: HandCoins,
       description: "Your total funding contributions",
-      iconClassName: "bg-emerald-50 text-emerald-600 ring-emerald-100",
+      iconClassName: "bg-emerald-50 text-[#16A34A] ring-emerald-200/70 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/50",
     },
     {
       title: "My Contributions",
       value: stats.totalContributions ?? 0,
       icon: HeartHandshake,
       description: "Contributions made by you",
-      iconClassName: "bg-pink-50 text-pink-600 ring-pink-100",
+      iconClassName: "bg-[#FEE2E2] text-[#DC2626] ring-red-200/70 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60",
     },
   ];
 
@@ -396,29 +393,29 @@ export function VolunteerDashboard({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-600">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
             Volunteer Dashboard
           </p>
 
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-gray-900">
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-zinc-900 sm:text-2xl dark:text-white">
             Welcome back, {displayName}
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             A live view of blood donation requests and recent activity.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {lastUpdated ? (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-muted-foreground">
               Updated {formatUpdatedAt(lastUpdated)}
             </span>
           ) : null}
 
           <Link
             href="/dashboard/funding"
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
+            className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-4 text-xs font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95"
           >
             <HandCoins className="h-4 w-4" />
             Give Fund
@@ -444,7 +441,7 @@ export function VolunteerDashboard({
 
       {/* Error Message */}
       {error ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between dark:border-red-900/60 dark:bg-red-950/25 dark:text-red-300">
           <span className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
@@ -480,21 +477,21 @@ export function VolunteerDashboard({
 
       {/* Recent Donation Requests */}
       <div className="grid grid-cols-1 gap-5">
-        <Card className="w-full border-gray-200/80 shadow-sm">
-          <CardHeader className="flex flex-col gap-3 border-b border-gray-100 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="w-full border-border/90 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+          <CardHeader className="flex flex-col gap-3 border-b border-border/80 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="text-base font-semibold text-gray-900">
+              <CardTitle className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
                 Recent Donation Requests
               </CardTitle>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 The latest blood donation requests across BloodLink.
               </p>
             </div>
 
             <Link
               href={ALL_REQUESTS_HREF}
-              className="inline-flex h-9 w-fit items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
+              className="inline-flex h-9 w-fit items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-zinc-700 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:text-zinc-200 dark:hover:bg-red-950/25"
             >
               Manage all requests
               <ArrowRight className="h-4 w-4" />
@@ -505,7 +502,7 @@ export function VolunteerDashboard({
             {recentRequests.length === 0 ? (
               <div className="p-6">
                 <EmptyState
-                  icon={<Inbox className="h-7 w-7" />}
+                  icon={<Inbox className="h-6 w-6" />}
                   title="No donation requests yet"
                   description="Donation requests created by donors will appear here automatically."
                 />
@@ -528,7 +525,7 @@ export function VolunteerDashboard({
       {/* Donation Request Details Modal */}
       {selectedRequest ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 p-4 backdrop-blur-sm"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
@@ -545,18 +542,18 @@ export function VolunteerDashboard({
             role="dialog"
             aria-modal="true"
             aria-labelledby="request-modal-title"
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-card shadow-2xl shadow-zinc-950/25"
           >
             {/* Modal Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-5 py-4 sm:px-6">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border/80 bg-card px-5 py-4 sm:px-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-red-600">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
                   BloodLink Request Details
                 </p>
 
                 <h3
                   id="request-modal-title"
-                  className="mt-1 text-lg font-bold text-gray-900"
+                  className="mt-1 text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white"
                 >
                   Donation Request
                 </h3>
@@ -566,7 +563,7 @@ export function VolunteerDashboard({
                 type="button"
                 onClick={() => setSelectedRequest(null)}
                 aria-label="Close details modal"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground transition hover:bg-red-50 hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-950/30"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -591,17 +588,17 @@ export function VolunteerDashboard({
               return (
                 <div className="space-y-5 p-5 sm:p-6">
                   {/* Blood Group and Status */}
-                  <div className="flex items-center gap-3 rounded-xl border border-red-100 bg-red-50/70 p-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-100 text-lg font-bold text-red-700">
+                  <div className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50/70 p-4 dark:border-red-900/60 dark:bg-red-950/25">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-base font-extrabold text-[#B91C1C] ring-1 ring-red-200/70 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-900/60">
                       {details.bloodGroup || "—"}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h4 className="truncate text-base font-bold text-gray-900">
+                      <h4 className="truncate text-base font-bold text-zinc-900 dark:text-white">
                         {details.recipientName || "Recipient"}
                       </h4>
 
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         Blood donation request
                       </p>
                     </div>
@@ -611,7 +608,7 @@ export function VolunteerDashboard({
 
                   {/* Request Information */}
                   <div>
-                    <h4 className="mb-3 text-sm font-semibold text-gray-900">
+                    <h4 className="mb-3 text-sm font-bold text-zinc-900 dark:text-white">
                       Request Information
                     </h4>
 
@@ -678,20 +675,20 @@ export function VolunteerDashboard({
 
                   {/* Request Message */}
                   {details.requestMessage ? (
-                    <div className="rounded-xl border border-gray-200 p-4">
-                      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900">
-                        <MessageSquare className="h-4 w-4 text-gray-500" />
+                    <div className="rounded-2xl border border-border bg-muted/30 p-4">
+                      <p className="mb-2 flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                        <MessageSquare className="h-4 w-4 text-muted-foreground" />
                         Request Message
                       </p>
 
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-600">
+                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground">
                         {details.requestMessage}
                       </p>
                     </div>
                   ) : null}
 
                   {/* Modal Footer */}
-                  <div className="flex justify-end border-t border-gray-100 pt-4">
+                  <div className="flex justify-end border-t border-border/80 pt-4">
                     <Button
                       variant="outline"
                       onClick={() => setSelectedRequest(null)}
@@ -720,15 +717,15 @@ function DetailItem({
   value?: string | null;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-100 bg-gray-50/70 p-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
+    <div className="flex min-w-0 items-start gap-2.5 rounded-xl border border-border/80 bg-muted/40 p-3">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626] dark:text-red-300" />
 
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
+        <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
           {label}
         </p>
 
-        <p className="mt-1 break-words text-sm font-medium text-gray-800">
+        <p className="mt-1 break-words text-sm font-semibold text-zinc-800 dark:text-zinc-100">
           {value || "Not provided"}
         </p>
       </div>

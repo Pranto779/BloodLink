@@ -30,27 +30,25 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-background px-4 py-20 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#FFF8F8] px-5 py-20 sm:px-6 sm:py-24 lg:px-8 dark:bg-[#18181B]"
     >
-      <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-red-500/5 blur-3xl" />
+      <div className="pointer-events-none absolute top-20 -left-32 h-72 w-72 rounded-full bg-red-500/5 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-72 w-72 rounded-full bg-red-500/5 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl">
         {/* Heading */}
-        <div className="mx-auto mb-14 max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
+        <div className="mx-auto mb-12 max-w-2xl text-center sm:mb-14">
+          <span className="inline-flex items-center gap-2 rounded-full border border-red-200/80 bg-white px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] text-[#B91C1C] uppercase shadow-xs dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
             Get In Touch
           </span>
 
-          <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-3xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-4xl lg:text-[44px] dark:text-white">
             Let&apos;s Make a Difference{" "}
-            <span className="text-red-600 dark:text-red-500">
-              Together
-            </span>
+            <span className="text-[#DC2626]">Together</span>
           </h2>
 
-          <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
+          <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
             Have questions, suggestions, or need assistance? We&apos;re here
             to help. Reach out to BloodLink and become part of our life-saving
             community.
@@ -59,30 +57,36 @@ export default function ContactSection() {
 
         <div className="grid gap-8 lg:grid-cols-5">
           {/* Contact Information */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 via-red-700 to-rose-800 p-7 text-white shadow-xl shadow-red-600/10 sm:p-9 lg:col-span-2">
-            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[35px] border-white/10" />
-            <div className="absolute -bottom-20 -left-16 h-64 w-64 rounded-full border-[40px] border-white/10" />
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#27272A] via-[#1F1F23] to-[#4C171B] p-7 text-white shadow-xl shadow-zinc-950/15 sm:p-9 lg:col-span-2">
+            <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full border-[35px] border-white/[0.06]" />
+            <div className="absolute -bottom-20 -left-16 h-64 w-64 rounded-full border-[40px] border-red-500/10" />
+            <div className="absolute top-0 right-0 h-40 w-1 bg-gradient-to-b from-[#DC2626] to-transparent" />
 
             <div className="relative z-10">
-              <h3 className="text-2xl font-bold sm:text-3xl">
+              <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-red-200 uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+                Support Center
+              </span>
+
+              <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">
                 Contact Information
               </h3>
 
-              <p className="mt-3 max-w-xs text-sm leading-6 text-red-100">
+              <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-300">
                 We&apos;re always ready to connect with donors, volunteers,
                 and people who want to save lives.
               </p>
 
-              <div className="mt-10 space-y-7">
+              <div className="mt-9 space-y-6">
                 {/* Email */}
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-red-500/15 text-red-200">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.8"
-                      className="h-6 w-6"
+                      className="h-5 w-5"
                     >
                       <rect x="3" y="5" width="18" height="14" rx="2" />
                       <path d="m3 7 9 6 9-6" />
@@ -90,10 +94,10 @@ export default function ContactSection() {
                   </div>
 
                   <div>
-                    <p className="text-sm text-red-100">Email Us</p>
+                    <p className="text-xs font-medium text-zinc-400">Email Us</p>
                     <a
                       href="mailto:support@bloodlink.com"
-                      className="mt-1 block font-semibold transition hover:text-red-200"
+                      className="mt-1 block text-sm font-semibold transition hover:text-red-300"
                     >
                       support@bloodlink.com
                     </a>
@@ -102,23 +106,23 @@ export default function ContactSection() {
 
                 {/* Phone */}
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-red-500/15 text-red-200">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.8"
-                      className="h-6 w-6"
+                      className="h-5 w-5"
                     >
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.69 2.8a2 2 0 0 1-.45 2.11L8.08 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.57 2.8.69A2 2 0 0 1 22 16.92Z" />
                     </svg>
                   </div>
 
                   <div>
-                    <p className="text-sm text-red-100">Call Us</p>
+                    <p className="text-xs font-medium text-zinc-400">Call Us</p>
                     <a
                       href="tel:+8801000000000"
-                      className="mt-1 block font-semibold transition hover:text-red-200"
+                      className="mt-1 block text-sm font-semibold transition hover:text-red-300"
                     >
                       +880 1000-000000
                     </a>
@@ -127,13 +131,13 @@ export default function ContactSection() {
 
                 {/* Location */}
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-red-500/15 text-red-200">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.8"
-                      className="h-6 w-6"
+                      className="h-5 w-5"
                     >
                       <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                       <circle cx="12" cy="10" r="2.5" />
@@ -141,14 +145,14 @@ export default function ContactSection() {
                   </div>
 
                   <div>
-                    <p className="text-sm text-red-100">Our Location</p>
-                    <p className="mt-1 font-semibold">Bangladesh</p>
+                    <p className="text-xs font-medium text-zinc-400">Our Location</p>
+                    <p className="mt-1 text-sm font-semibold">Bangladesh</p>
                   </div>
                 </div>
               </div>
 
               {/* Bottom Message */}
-              <div className="mt-12 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
+              <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
                 <div className="flex items-center gap-2">
                   <svg
                     viewBox="0 0 24 24"
@@ -160,7 +164,7 @@ export default function ContactSection() {
                   <span className="font-bold">Every Drop Matters</span>
                 </div>
 
-                <p className="mt-2 text-sm leading-6 text-red-100">
+                <p className="mt-2 text-sm leading-6 text-zinc-300">
                   Your one message could be the beginning of someone&apos;s
                   life-saving journey.
                 </p>
@@ -169,8 +173,8 @@ export default function ContactSection() {
           </div>
 
           {/* Contact Form */}
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9 lg:col-span-3">
-            <h3 className="text-2xl font-bold text-foreground">
+          <div className="rounded-3xl border border-border/90 bg-white p-6 shadow-[0_1px_2px_rgba(24,24,27,0.03),0_20px_45px_-35px_rgba(127,29,29,0.35)] sm:p-9 lg:col-span-3 dark:bg-card">
+            <h3 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
               Send Us a Message
             </h3>
 
@@ -181,7 +185,7 @@ export default function ContactSection() {
             {submitted && (
               <div
                 role="status"
-                className="mt-6 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm font-medium text-green-600 dark:text-green-400"
+                className="mt-6 rounded-xl border border-emerald-200/70 bg-emerald-50 px-4 py-3 text-sm font-semibold text-[#16A34A] dark:border-emerald-900/50 dark:bg-emerald-950/25 dark:text-emerald-300"
               >
                 Thank you! Your message has been submitted.
               </div>
@@ -208,7 +212,7 @@ export default function ContactSection() {
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value })
                     }
-                    className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    className="h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground/75 hover:border-red-200 focus:border-red-500 focus:ring-3 focus:ring-red-500/15 dark:bg-card"
                   />
                 </div>
 
@@ -230,7 +234,7 @@ export default function ContactSection() {
                     onChange={(e) =>
                       setFormData({ ...formData, email: e.target.value })
                     }
-                    className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    className="h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground/75 hover:border-red-200 focus:border-red-500 focus:ring-3 focus:ring-red-500/15 dark:bg-card"
                   />
                 </div>
               </div>
@@ -253,7 +257,7 @@ export default function ContactSection() {
                   onChange={(e) =>
                     setFormData({ ...formData, subject: e.target.value })
                   }
-                  className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                  className="h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground/75 hover:border-red-200 focus:border-red-500 focus:ring-3 focus:ring-red-500/15 dark:bg-card"
                 />
               </div>
 
@@ -276,14 +280,14 @@ export default function ContactSection() {
                   onChange={(e) =>
                     setFormData({ ...formData, message: e.target.value })
                   }
-                  className="w-full resize-none rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                  className="w-full resize-none rounded-xl border border-input bg-white px-3.5 py-3 text-sm text-foreground shadow-xs outline-none transition placeholder:text-muted-foreground/75 hover:border-red-200 focus:border-red-500 focus:ring-3 focus:ring-red-500/15 dark:bg-card"
                 />
               </div>
 
               {/* Submit Button */}
               <button
                 type="submit"
-                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition hover:-translate-y-0.5 hover:bg-red-700 active:translate-y-0 sm:w-auto"
+                className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-6 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/25 active:translate-y-0 sm:w-auto"
               >
                 Send Message
 

@@ -74,10 +74,10 @@ const STATUS_FILTERS: Array<{
 ];
 
 const statusStyles: Record<DonationStatus, string> = {
-  pending: "border-amber-200 bg-amber-50 text-amber-700",
-  inprogress: "border-blue-200 bg-blue-50 text-blue-700",
-  done: "border-green-200 bg-green-50 text-green-700",
-  canceled: "border-red-200 bg-red-50 text-red-700",
+  pending: "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300",
+  inprogress: "border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300",
+  done: "border-emerald-200/80 bg-emerald-50 text-[#16A34A] dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300",
+  canceled: "border-red-200/80 bg-[#FEE2E2] text-[#B91C1C] dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300",
 };
 
 const statusLabels: Record<DonationStatus, string> = {
@@ -473,8 +473,8 @@ export default function AllDonationRequestsPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-red-500" />
-        <p className="text-sm text-gray-500">Loading donation requests...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[#DC2626]" />
+        <p className="text-sm text-muted-foreground">Loading donation requests...</p>
       </div>
     );
   }
@@ -483,17 +483,19 @@ export default function AllDonationRequestsPage() {
   if (error) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-        <AlertCircle className="h-9 w-9 text-red-500" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+          <AlertCircle className="h-7 w-7" />
+        </div>
         <div>
-          <h2 className="font-bold text-gray-800">Failed to Load Donation Requests</h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <h2 className="font-bold tracking-tight text-zinc-900 dark:text-white">Failed to Load Donation Requests</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             Please check your API connection and try again.
           </p>
         </div>
         <button
           type="button"
           onClick={handleRetry}
-          className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-5 text-sm font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95"
         >
           <RefreshCw size={15} />
           Try Again
@@ -503,87 +505,95 @@ export default function AllDonationRequestsPage() {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-5 pb-8">
+    <div className="w-full min-w-0 space-y-5 pb-4">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-red-500">
-            <Droplet size={17} />
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
+            <Droplet size={15} />
             Donation Management
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-extrabold tracking-[-0.025em] text-zinc-900 sm:text-3xl dark:text-white">
             All Blood Donation Requests
           </h1>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Review, update and manage every blood donation request.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2">
-            <Droplet size={17} className="text-red-500" />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:flex-wrap">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-border/90 bg-card px-3 py-2.5 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+              <Droplet size={15} />
+            </div>
             <div>
-              <p className="text-[10px] text-gray-400">TOTAL REQUESTS</p>
-              <p className="text-sm font-bold text-gray-800">{counts.all}</p>
+              <p className="text-[9px] font-bold tracking-wide text-muted-foreground uppercase">Total Requests</p>
+              <p className="text-base font-extrabold leading-tight text-zinc-900 dark:text-white">{counts.all}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-            <Clock size={17} className="text-amber-600" />
+          <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200/70 bg-amber-50/80 px-3 py-2.5 dark:border-amber-900/50 dark:bg-amber-950/25">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
+              <Clock size={15} />
+            </div>
             <div>
-              <p className="text-[10px] text-amber-600">PENDING</p>
-              <p className="text-sm font-bold text-amber-700">{counts.pending}</p>
+              <p className="text-[9px] font-bold tracking-wide text-amber-700 uppercase dark:text-amber-300">Pending</p>
+              <p className="text-base font-extrabold leading-tight text-amber-700 dark:text-amber-300">{counts.pending}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2">
-            <Loader2 size={17} className="text-blue-600" />
+          <div className="flex items-center gap-2.5 rounded-2xl border border-blue-200/70 bg-blue-50/80 px-3 py-2.5 dark:border-blue-900/50 dark:bg-blue-950/25">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
+              <Loader2 size={15} />
+            </div>
             <div>
-              <p className="text-[10px] text-blue-600">IN PROGRESS</p>
-              <p className="text-sm font-bold text-blue-700">{counts.inprogress}</p>
+              <p className="text-[9px] font-bold tracking-wide text-blue-700 uppercase dark:text-blue-300">In Progress</p>
+              <p className="text-base font-extrabold leading-tight text-blue-700 dark:text-blue-300">{counts.inprogress}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2">
-            <CheckCircle size={17} className="text-green-600" />
+          <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200/70 bg-emerald-50/80 px-3 py-2.5 dark:border-emerald-900/50 dark:bg-emerald-950/25">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-[#16A34A] dark:bg-emerald-950/50 dark:text-emerald-300">
+              <CheckCircle size={15} />
+            </div>
             <div>
-              <p className="text-[10px] text-green-600">DONE</p>
-              <p className="text-sm font-bold text-green-700">{counts.done}</p>
+              <p className="text-[9px] font-bold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">Done</p>
+              <p className="text-base font-extrabold leading-tight text-[#16A34A] dark:text-emerald-300">{counts.done}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Search & Filters */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-border/90 bg-card p-3 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-4">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-md">
               <Search
                 size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
               />
               <input
                 type="text"
                 placeholder="Search recipient, requester, email, location..."
                 value={search}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-10 text-xs outline-none transition focus:border-red-400 focus:bg-white focus:ring-2 focus:ring-red-100"
+                className="h-11 w-full rounded-xl border border-input bg-white pr-10 pl-10 text-xs font-medium text-zinc-900 shadow-xs outline-none transition-all placeholder:text-zinc-400 hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => handleSearchChange("")}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-200 hover:text-gray-600"
+                  className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-zinc-700"
                 >
                   <X size={14} />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-gray-400">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-medium text-muted-foreground">
                 {filteredDonations.length} of {donations.length} requests
               </span>
               {(search || activeStatus !== "all") && (
@@ -593,7 +603,7 @@ export default function AllDonationRequestsPage() {
                     handleSearchChange("");
                     handleFilterChange("all");
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:hover:bg-red-950/25"
                 >
                   <X size={12} />
                   Clear filters
@@ -602,7 +612,7 @@ export default function AllDonationRequestsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-gray-100/80 p-1">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1">
             {STATUS_FILTERS.map((status) => {
               const Icon = status.icon;
               const active = activeStatus === status.value;
@@ -612,10 +622,10 @@ export default function AllDonationRequestsPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleFilterChange(status.value)}
-                  className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
                     active
-                      ? "bg-white text-red-600 shadow-sm ring-1 ring-black/5"
-                      : "text-gray-500 hover:bg-white/60 hover:text-gray-800"
+                      ? "bg-card text-[#DC2626] shadow-sm ring-1 ring-border dark:text-red-300"
+                      : "text-muted-foreground hover:bg-card/70 hover:text-zinc-800 dark:hover:text-zinc-200"
                   }`}
                 >
                   <Icon size={14} className="shrink-0" />
@@ -623,8 +633,8 @@ export default function AllDonationRequestsPage() {
                   <span
                     className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
                       active
-                        ? "bg-red-50 text-red-600"
-                        : "bg-white/80 text-gray-500"
+                        ? "bg-[#FEE2E2] text-[#B91C1C] dark:bg-red-950/50 dark:text-red-300"
+                        : "bg-card/70 text-muted-foreground"
                     }`}
                   >
                     {counts[status.value]}
@@ -637,89 +647,91 @@ export default function AllDonationRequestsPage() {
       </div>
 
       {/* List heading */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-gray-800">Donation Requests</h2>
-          <p className="mt-0.5 text-[11px] text-gray-400">
+          <h2 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-white">Donation Requests</h2>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
             Manage all requests from one place
           </p>
         </div>
-        <span className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600">
+        <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground ring-1 ring-border ring-inset">
           {filteredDonations.length} requests found
         </span>
       </div>
 
       {/* Empty State */}
       {paginatedDonations.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white py-16 text-center">
-          <Droplet className="mx-auto mb-3 h-10 w-10 text-red-300" />
-          <h3 className="text-sm font-semibold text-gray-700">
+        <div className="rounded-2xl border border-dashed border-red-200/80 bg-card py-16 text-center dark:border-red-900/50">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+            <Droplet className="h-5 w-5" />
+          </div>
+          <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100">
             No donation requests found
           </h3>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             Try changing your search or filter.
           </p>
         </div>
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm lg:block">
-            <div className="overflow-x-auto">
+          <div className="hidden overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(24,24,27,0.03)] lg:block">
+            <div className="overflow-x-auto overscroll-x-contain">
               <table className="min-w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-600">
+                <thead className="border-b border-border/80 bg-muted/60 text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3.5 font-semibold">Recipient / Requester</th>
-                    <th className="px-4 py-3.5 font-semibold">Location</th>
-                    <th className="px-4 py-3.5 font-semibold">Blood</th>
-                    <th className="px-4 py-3.5 font-semibold">Schedule</th>
-                    <th className="px-4 py-3.5 font-semibold">Status</th>
-                    <th className="px-4 py-3.5 font-semibold">Donor</th>
-                    <th className="px-4 py-3.5 font-semibold">Actions</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Recipient / Requester</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Location</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Blood</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Schedule</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Status</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Donor</th>
+                    <th className="px-4 py-3.5 text-[10px] font-bold tracking-wide uppercase">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border/70">
                   {paginatedDonations.map((donation) => {
                     const status = normalizeStatus(donation.status);
                     const busy = updatingStatus === donation._id;
 
                     return (
-                      <tr key={donation._id} className="align-top transition hover:bg-gray-50/60">
+                      <tr key={donation._id} className="align-top transition-colors hover:bg-red-50/30 dark:hover:bg-red-950/10">
                         <td className="px-4 py-4">
-                          <p className="font-semibold text-gray-900">
+                          <p className="font-bold text-zinc-900 dark:text-white">
                             {donation.recipientName || "N/A"}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-gray-500">
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
                             {donation.requesterName || "N/A"}
                           </p>
                           {donation.requesterEmail && (
-                            <p className="break-all text-[11px] text-gray-400">
+                            <p className="break-all text-[11px] text-muted-foreground">
                               {donation.requesterEmail}
                             </p>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-gray-600">
+                        <td className="px-4 py-4 text-zinc-600 dark:text-zinc-300">
                           <p className="flex items-start gap-1.5">
-                            <MapPin size={13} className="mt-0.5 shrink-0 text-red-500" />
+                            <MapPin size={13} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
                             <span className="break-words">
                               {getLocation(donation) || "Not provided"}
                             </span>
                           </p>
-                          <p className="mt-1 break-words text-[11px] text-gray-400">
+                          <p className="mt-1 break-words text-[11px] text-muted-foreground">
                             {getHospital(donation) || "Hospital not provided"}
                           </p>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex rounded-md border border-red-100 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600">
+                          <span className="inline-flex rounded-lg border border-red-200/70 bg-[#FEE2E2] px-2.5 py-1 text-xs font-extrabold text-[#B91C1C] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                             {donation.bloodGroup || "N/A"}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-gray-600">
+                        <td className="px-4 py-4 text-zinc-600 dark:text-zinc-300">
                           <p className="flex items-center gap-1.5">
-                            <CalendarDays size={12} className="text-gray-400" />
+                            <CalendarDays size={12} className="text-muted-foreground" />
                             {donation.donationDate || "N/A"}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 text-gray-500">
-                            <Clock size={12} className="text-gray-400" />
+                          <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+                            <Clock size={12} className="text-muted-foreground" />
                             {donation.donationTime || "N/A"}
                           </p>
                         </td>
@@ -734,7 +746,7 @@ export default function AllDonationRequestsPage() {
                                   e.target.value as DonationStatus
                                 )
                               }
-                              className={`w-32 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold capitalize outline-none transition disabled:opacity-60 ${statusStyles[status]}`}
+                              className={`w-32 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold capitalize outline-none transition disabled:opacity-60 ${statusStyles[status]}`}
                             >
                               <option value="pending">Pending</option>
                               <option value="inprogress">In Progress</option>
@@ -742,25 +754,25 @@ export default function AllDonationRequestsPage() {
                               <option value="canceled">Canceled</option>
                             </select>
                             {busy && (
-                              <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                              <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                                 <Loader2 size={11} className="animate-spin" />
                                 Updating...
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-gray-600">
+                        <td className="px-4 py-4 text-zinc-600 dark:text-zinc-300">
                           {donation.donorName || donation.donorEmail ? (
                             <>
-                              <p className="font-medium text-gray-800">
+                              <p className="font-semibold text-zinc-800 dark:text-zinc-100">
                                 {donation.donorName || "N/A"}
                               </p>
-                              <p className="break-all text-[11px] text-gray-400">
+                              <p className="break-all text-[11px] text-muted-foreground">
                                 {donation.donorEmail || "N/A"}
                               </p>
                             </>
                           ) : (
-                            <span className="text-[11px] text-gray-400">
+                            <span className="text-[11px] text-muted-foreground">
                               Not assigned
                             </span>
                           )}
@@ -771,7 +783,7 @@ export default function AllDonationRequestsPage() {
                               type="button"
                               onClick={() => void handleView(donation)}
                               title="View details"
-                              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                              className="flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-bold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:text-zinc-300 dark:hover:bg-red-950/25"
                             >
                               <Eye size={13} />
                               View
@@ -780,7 +792,7 @@ export default function AllDonationRequestsPage() {
                               type="button"
                               onClick={() => handleEdit(donation)}
                               title="Edit request"
-                              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+                              className="flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-bold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:text-zinc-300 dark:hover:bg-red-950/25"
                             >
                               <Pencil size={13} />
                               Edit
@@ -789,7 +801,7 @@ export default function AllDonationRequestsPage() {
                               type="button"
                               onClick={() => handleDeleteClick(donation)}
                               title="Delete request"
-                              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                              className="flex items-center gap-1 rounded-lg border border-red-200/70 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-[#DC2626] transition hover:bg-[#FEE2E2] dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
                             >
                               <Trash2 size={13} />
                               Delete
@@ -813,57 +825,57 @@ export default function AllDonationRequestsPage() {
               return (
                 <div
                   key={donation._id}
-                  className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                  className="flex min-w-0 flex-col rounded-2xl border border-border/90 bg-card p-4 shadow-[0_1px_2px_rgba(24,24,27,0.03)]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="break-words text-sm font-bold text-gray-900">
+                      <h3 className="break-words text-sm font-bold text-zinc-900 dark:text-white">
                         {donation.recipientName || "N/A"}
                       </h3>
-                      <p className="mt-0.5 break-words text-[11px] text-gray-500">
+                      <p className="mt-0.5 break-words text-[11px] text-muted-foreground">
                         Requester: {donation.requesterName || "N/A"}
                       </p>
                       {donation.requesterEmail && (
-                        <p className="break-all text-[11px] text-gray-400">
+                        <p className="break-all text-[11px] text-muted-foreground">
                           {donation.requesterEmail}
                         </p>
                       )}
                     </div>
-                    <span className="shrink-0 rounded-md border border-red-100 bg-red-50 px-2 py-1 text-xs font-bold text-red-600">
+                    <span className="shrink-0 rounded-lg border border-red-200/70 bg-[#FEE2E2] px-2 py-1 text-xs font-extrabold text-[#B91C1C] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                       {donation.bloodGroup || "N/A"}
                     </span>
                   </div>
 
                   <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                     <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                         Location
                       </p>
-                      <p className="mt-1 flex items-start gap-1 break-words text-gray-700">
-                        <MapPin size={12} className="mt-0.5 shrink-0 text-red-500" />
+                      <p className="mt-1 flex items-start gap-1 break-words font-semibold text-zinc-700 dark:text-zinc-200">
+                        <MapPin size={12} className="mt-0.5 shrink-0 text-[#DC2626] dark:text-red-300" />
                         <span>{getLocation(donation) || "Not provided"}</span>
                       </p>
-                      <p className="mt-1 break-words text-[11px] text-gray-400">
+                      <p className="mt-1 break-words text-[11px] text-muted-foreground">
                         {getHospital(donation) || "Hospital not provided"}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                         Schedule
                       </p>
-                      <p className="mt-1 flex items-center gap-1 text-gray-700">
-                        <CalendarDays size={12} className="text-gray-400" />
+                      <p className="mt-1 flex items-center gap-1 font-semibold text-zinc-700 dark:text-zinc-200">
+                        <CalendarDays size={12} className="text-muted-foreground" />
                         {donation.donationDate || "N/A"}
                       </p>
-                      <p className="mt-1 flex items-center gap-1 text-gray-500">
-                        <Clock size={12} className="text-gray-400" />
+                      <p className="mt-1 flex items-center gap-1 text-muted-foreground">
+                        <Clock size={12} className="text-muted-foreground" />
                         {donation.donationTime || "N/A"}
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-4">
-                    <p className="mb-1.5 text-[10px] uppercase tracking-wide text-gray-400">
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                       Status
                     </p>
                     <div className="flex items-center gap-2">
@@ -876,7 +888,7 @@ export default function AllDonationRequestsPage() {
                             e.target.value as DonationStatus
                           )
                         }
-                        className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold capitalize outline-none disabled:opacity-60 ${statusStyles[status]}`}
+                        className={`min-w-0 flex-1 rounded-xl border px-3 py-2 text-xs font-bold capitalize outline-none disabled:opacity-60 ${statusStyles[status]}`}
                       >
                         <option value="pending">Pending</option>
                         <option value="inprogress">In Progress</option>
@@ -884,22 +896,22 @@ export default function AllDonationRequestsPage() {
                         <option value="canceled">Canceled</option>
                       </select>
                       {busy && (
-                        <Loader2 size={15} className="animate-spin text-red-500" />
+                        <Loader2 size={15} className="animate-spin text-[#DC2626]" />
                       )}
                     </div>
                     {(donation.donorName || donation.donorEmail) && (
-                      <p className="mt-2 break-words text-[11px] text-gray-500">
+                      <p className="mt-2 break-words text-[11px] text-muted-foreground">
                         Donor: {donation.donorName || "N/A"}
                         {donation.donorEmail ? ` (${donation.donorEmail})` : ""}
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-border/80 pt-3">
                     <button
                       type="button"
                       onClick={() => void handleView(donation)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:text-zinc-300 dark:hover:bg-red-950/25"
                     >
                       <Eye size={14} />
                       View
@@ -907,7 +919,7 @@ export default function AllDonationRequestsPage() {
                     <button
                       type="button"
                       onClick={() => handleEdit(donation)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] dark:text-zinc-300 dark:hover:bg-red-950/25"
                     >
                       <Pencil size={14} />
                       Edit
@@ -915,7 +927,7 @@ export default function AllDonationRequestsPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteClick(donation)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-200/70 bg-red-50 px-3 py-2 text-xs font-bold text-[#DC2626] transition hover:bg-[#FEE2E2] dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
                     >
                       <Trash2 size={14} />
                       Delete
@@ -930,11 +942,18 @@ export default function AllDonationRequestsPage() {
 
       {/* Pagination */}
       {filteredDonations.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-gray-500">
-            Showing {(safePage - 1) * ITEMS_PER_PAGE + 1} -{" "}
-            {Math.min(safePage * ITEMS_PER_PAGE, filteredDonations.length)} of{" "}
-            {filteredDonations.length} requests
+        <div className="flex flex-col gap-3 rounded-2xl border border-border/90 bg-card p-3.5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">
+            Showing{" "}
+            <span className="font-bold text-zinc-700 dark:text-zinc-200">
+              {(safePage - 1) * ITEMS_PER_PAGE + 1} -{" "}
+              {Math.min(safePage * ITEMS_PER_PAGE, filteredDonations.length)}
+            </span>{" "}
+            of{" "}
+            <span className="font-bold text-zinc-700 dark:text-zinc-200">
+              {filteredDonations.length}
+            </span>{" "}
+            requests
           </p>
 
           <div className="flex items-center gap-2">
@@ -942,13 +961,13 @@ export default function AllDonationRequestsPage() {
               type="button"
               disabled={safePage === 1}
               onClick={() => setCurrentPage(Math.max(safePage - 1, 1))}
-              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-9 items-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-red-950/25"
             >
               <ChevronLeft size={14} />
               Previous
             </button>
 
-            <span className="min-w-[65px] text-center text-xs font-semibold text-gray-700">
+            <span className="min-w-[65px] text-center text-xs font-bold text-zinc-700 dark:text-zinc-200">
               {safePage} / {Math.max(totalPages, 1)}
             </span>
 
@@ -956,7 +975,7 @@ export default function AllDonationRequestsPage() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setCurrentPage(safePage + 1)}
-              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-9 items-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-red-950/25"
             >
               Next
               <ChevronRight size={14} />
@@ -967,29 +986,32 @@ export default function AllDonationRequestsPage() {
 
       {/* View Details Modal */}
       {viewModal && selectedDonation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
-          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/55 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-zinc-950/25">
+            <div className="flex items-center justify-between border-b border-border/80 px-5 py-4 sm:px-6">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Donation Details</h2>
-                <p className="mt-0.5 text-xs text-gray-400">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
+                  Admin Request View
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Donation Details</h2>
+                <p className="mt-0.5 break-all text-xs text-muted-foreground">
                   Request ID: {selectedDonation._id}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setViewModal(false)}
-                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground transition hover:bg-red-50 hover:text-[#DC2626] dark:hover:bg-red-950/25"
                 aria-label="Close"
               >
-                <X size={20} />
+                <X size={19} />
               </button>
             </div>
 
-            <div className="max-h-[70vh] space-y-5 overflow-y-auto p-6">
+            <div className="max-h-[70vh] space-y-5 overflow-y-auto p-5 sm:p-6">
               {detailLoading && (
-                <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-4 py-3 text-xs text-gray-500">
-                  <Loader2 size={14} className="animate-spin text-red-500" />
+                <div className="flex items-center gap-2 rounded-xl border border-border/80 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+                  <Loader2 size={14} className="animate-spin text-[#DC2626]" />
                   Loading latest details...
                 </div>
               )}
@@ -1064,21 +1086,21 @@ export default function AllDonationRequestsPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+              <div className="rounded-2xl border border-border/80 bg-muted/40 p-4">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                   Request Message
                 </p>
-                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
+                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-zinc-700 dark:text-zinc-200">
                   {selectedDonation.requestMessage || "No message provided"}
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-end border-t border-gray-100 bg-gray-50 px-6 py-4">
+            <div className="flex justify-end border-t border-border/80 bg-muted/30 px-5 py-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => setViewModal(false)}
-                className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+                className="h-11 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-5 text-sm font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95"
               >
                 Close
               </button>
@@ -1089,14 +1111,17 @@ export default function AllDonationRequestsPage() {
 
       {/* Edit Modal */}
       {editModal && selectedDonation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
-          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/55 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-zinc-950/25">
+            <div className="flex items-center justify-between border-b border-border/80 px-5 py-4 sm:px-6">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#DC2626]">
+                  Admin Request Editor
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                   Update Donation Request
                 </h2>
-                <p className="mt-0.5 text-xs text-gray-400">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Edit the information for this request.
                 </p>
               </div>
@@ -1104,15 +1129,15 @@ export default function AllDonationRequestsPage() {
                 type="button"
                 onClick={() => setEditModal(false)}
                 disabled={saving}
-                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600 disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground transition hover:bg-red-50 hover:text-[#DC2626] disabled:opacity-50 dark:hover:bg-red-950/25"
                 aria-label="Close"
               >
-                <X size={20} />
+                <X size={19} />
               </button>
             </div>
 
             <form onSubmit={handleUpdate}>
-              <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
+              <div className="max-h-[65vh] space-y-5 overflow-y-auto p-5 sm:p-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormInput
                     label="Recipient Name"
@@ -1122,7 +1147,7 @@ export default function AllDonationRequestsPage() {
                     }
                   />
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    <label className="mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
                       Blood Group
                     </label>
                     <select
@@ -1131,7 +1156,7 @@ export default function AllDonationRequestsPage() {
                         setFormData({ ...formData, bloodGroup: e.target.value })
                       }
                       required
-                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                      className="h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
                     >
                       <option value="">Select Blood Group</option>
                       {BLOOD_GROUPS.map((group) => (
@@ -1188,7 +1213,7 @@ export default function AllDonationRequestsPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  <label className="mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
                     Request Message
                   </label>
                   <textarea
@@ -1197,25 +1222,25 @@ export default function AllDonationRequestsPage() {
                       setFormData({ ...formData, requestMessage: e.target.value })
                     }
                     rows={4}
-                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                    className="w-full resize-none rounded-xl border border-input bg-white px-3.5 py-3 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all placeholder:text-zinc-400 hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
                     placeholder="Additional information from the requester"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col-reverse justify-end gap-3 border-t border-gray-100 bg-gray-50 px-6 py-4 sm:flex-row">
+              <div className="flex flex-col-reverse justify-end gap-3 border-t border-border/80 bg-muted/30 px-5 py-4 sm:flex-row sm:px-6">
                 <button
                   type="button"
                   onClick={() => setEditModal(false)}
                   disabled={saving}
-                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50"
+                  className="h-11 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-zinc-700 transition hover:bg-muted disabled:opacity-50 dark:text-zinc-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-5 text-sm font-bold text-white shadow-md shadow-red-600/15 transition hover:opacity-95 disabled:opacity-60"
                 >
                   {saving ? (
                     <>
@@ -1237,19 +1262,19 @@ export default function AllDonationRequestsPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteModal && selectedDonation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-              <AlertCircle size={25} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl shadow-zinc-950/25">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/40 dark:text-red-300">
+              <AlertCircle size={24} />
             </div>
 
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
               Delete Donation Request?
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-gray-500">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Are you sure you want to delete the donation request for{" "}
-              <strong className="break-words text-gray-800">
+              <strong className="break-words font-bold text-zinc-800 dark:text-zinc-100">
                 {selectedDonation.recipientName || "this recipient"}
               </strong>
               ? This action cannot be undone.
@@ -1260,7 +1285,7 @@ export default function AllDonationRequestsPage() {
                 type="button"
                 onClick={() => setDeleteModal(false)}
                 disabled={deleting}
-                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                className="h-11 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-zinc-700 transition hover:bg-muted disabled:opacity-50 dark:text-zinc-200"
               >
                 Cancel
               </button>
@@ -1268,7 +1293,7 @@ export default function AllDonationRequestsPage() {
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={deleting}
-                className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60"
+                className="flex h-11 items-center gap-2 rounded-xl bg-[#DC2626] px-5 text-sm font-bold text-white shadow-sm shadow-red-600/20 transition hover:bg-[#B91C1C] disabled:opacity-60"
               >
                 {deleting ? (
                   <>
@@ -1300,12 +1325,12 @@ function DetailItem({
   value?: string;
 }) {
   return (
-    <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-      <div className="mb-2 flex items-center gap-2 text-gray-400">
-        <span className="text-red-500 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
-        <span className="text-xs font-medium">{label}</span>
+    <div className="rounded-2xl border border-border/80 bg-muted/40 p-4">
+      <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+        <span className="text-[#DC2626] [&>svg]:h-4 [&>svg]:w-4 dark:text-red-300">{icon}</span>
+        <span className="text-[10px] font-bold uppercase tracking-wide">{label}</span>
       </div>
-      <p className="break-words text-sm font-semibold text-gray-800">
+      <p className="break-words text-sm font-bold text-zinc-800 dark:text-zinc-100">
         {value || "Not provided"}
       </p>
     </div>
@@ -1325,7 +1350,7 @@ function FormInput({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-gray-700">
+      <label className="mb-2 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
         {label}
       </label>
       <input
@@ -1333,7 +1358,7 @@ function FormInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
-        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+        className="h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm font-medium text-zinc-900 shadow-xs outline-none transition-all hover:border-red-200 focus:border-[#DC2626] focus:ring-3 focus:ring-red-500/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-red-900"
       />
     </div>
   );
