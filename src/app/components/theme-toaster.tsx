@@ -3,9 +3,8 @@
 import { useTheme } from "next-themes";
 import { Toaster } from "sonner";
 import {
-  CircleCheckIcon,
+  CheckIcon,
   InfoIcon,
-  OctagonXIcon,
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
@@ -25,8 +24,8 @@ export function ThemeToaster() {
       mobileOffset={{ top: 82, right: 16, left: 16, bottom: 18 }}
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       icons={{
-        success: <CircleCheckIcon aria-hidden="true" />,
-        error: <OctagonXIcon aria-hidden="true" />,
+        success: <CheckIcon aria-hidden="true" />,
+        error: <XIcon aria-hidden="true" />,
         warning: <TriangleAlertIcon aria-hidden="true" />,
         info: <InfoIcon aria-hidden="true" />,
         close: <XIcon aria-hidden="true" />,

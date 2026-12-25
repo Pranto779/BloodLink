@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { AIChatbot } from "@/components/ai/AIChatbot";
@@ -9,6 +9,41 @@ import { BloodLinkAIIcon } from "@/components/ai/BloodLinkAIIcon";
 export function AIWidget() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const scrollYRef = useRef<number | null>(null);
+
+  const rememberScroll = () => {
+    if (typeof window !== "undefined") {
+      scrollYRef.current = window.scrollY;
+    }
+  };
+
+  const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // Pointer clicks already captured the pre-click position on pointerdown;
+    // keyboard/programmatic clicks (detail === 0) capture it here.
+    if (event.detail === 0 || scrollYRef.current === null) {
+      rememberScroll();
+    }
+    setOpen((prev) => !prev);
+  };
+
+  // The widget sits at the end of the document, right above the footer.
+  // Restore the scroll position in case the browser tries to scroll the
+  // focused floating button (or the newly opened panel) into view.
+  useLayoutEffect(() => {
+    const savedY = scrollYRef.current;
+    if (savedY === null) return;
+    scrollYRef.current = null;
+
+    const restore = () => {
+      if (Math.abs(window.scrollY - savedY) > 1) {
+        window.scrollTo({ top: savedY, left: window.scrollX, behavior: "instant" });
+      }
+    };
+
+    restore();
+    const frame = window.requestAnimationFrame(restore);
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
 
   // The dedicated assistant page already shows the full chat.
   if (pathname === "/ai-assistant") return null;
@@ -27,7 +62,11 @@ export function AIWidget() {
 
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onPointerDown={rememberScroll}
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
+        onClick={handleToggle}
         aria-label={open ? "Close AI assistant" : "Open AI assistant"}
         title={open ? "Close AI assistant" : "Ask AI Assistant"}
         className="group fixed right-4 bottom-4 z-[95] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-[#DC2626] to-[#B91C1C] text-white shadow-[0_10px_30px_-8px_rgba(220,38,38,0.65)] ring-4 ring-white/80 transition-all hover:-translate-y-1 hover:shadow-[0_16px_36px_-10px_rgba(220,38,38,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:ring-[#18181B]/80"

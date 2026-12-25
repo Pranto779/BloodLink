@@ -1,6 +1,11 @@
 ﻿"use client";
 
-import { Menu, Droplet } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Menu, Droplet, Home, LogOut, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { signOut } from "@/lib/auth-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/app/components/theme-toggle";
@@ -24,7 +29,26 @@ function roleLabel(role: string) {
 }
 
 export function DashboardHeader({ onMenuClick, title, description, user }: DashboardHeaderProps) {
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
   const initial = user.name?.trim().charAt(0).toUpperCase() || "U";
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    try {
+      setLoggingOut(true);
+      await signOut();
+      toast.success("Signed out successfully");
+      router.push("/login");
+      router.refresh();
+    } catch {
+      toast.error("Failed to sign out. Please try again.");
+      setLoggingOut(false);
+    }
+  };
+
+  const mobileActionClass =
+    "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-xs transition-all hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-60 lg:hidden dark:hover:bg-red-950/25";
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:bg-[#18181B]/80 dark:supports-[backdrop-filter]:bg-[#18181B]/70">
@@ -64,11 +88,35 @@ export function DashboardHeader({ onMenuClick, title, description, user }: Dashb
             <LiveClock variant="pill" />
           </div>
           <ThemeToggle />
+          <Link
+            href="/"
+            aria-label="Back to Home"
+            title="Back to Home"
+            className={mobileActionClass}
+          >
+            <Home className="h-[18px] w-[18px]" aria-hidden="true" />
+            <span className="sr-only">Back to Home</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            aria-label={loggingOut ? "Signing out" : "Logout"}
+            title="Logout"
+            className={mobileActionClass}
+          >
+            {loggingOut ? (
+              <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
+            ) : (
+              <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
+            )}
+            <span className="sr-only">{loggingOut ? "Signing out..." : "Logout"}</span>
+          </button>
           <div className="hidden text-right sm:block">
             <p className="max-w-[140px] truncate text-[13px] font-bold text-zinc-900 dark:text-white">{user.name}</p>
             <p className="text-[11px] font-medium text-muted-foreground">{roleLabel(user.role)}</p>
           </div>
-          <Avatar className="h-10 w-10 border-2 border-white shadow-sm dark:border-zinc-700">
+          <Avatar className="hidden h-10 w-10 border-2 border-white shadow-sm sm:flex dark:border-zinc-700">
             <AvatarImage src={user.image ?? undefined} alt={user.name} />
             <AvatarFallback className="bg-gradient-to-br from-[#DC2626] to-[#B91C1C] font-bold text-white">
               {initial}
